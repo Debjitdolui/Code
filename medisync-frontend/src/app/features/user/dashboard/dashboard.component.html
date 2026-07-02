@@ -1,0 +1,50 @@
+<div class="dashboard">
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="hero-content">
+      <h1>Welcome, <span class="username">{{ userName }}!</span></h1>
+      <p class="hero-subtitle">Your One-Stop Healthcare Solution.</p>
+
+      <form class="search-bar" (ngSubmit)="onSearch()">
+        <i class="ti ti-search"></i>
+        <input type="text"
+               placeholder="Search medicine (e.g., Paracetamol 650mg)"
+               [(ngModel)]="searchQuery"
+               name="searchQuery">
+        <button type="submit" class="search-btn">Search</button>
+      </form>
+    </div>
+
+    <div class="hero-illustration">
+      <div class="illustration-placeholder">
+        <div class="phone-mockup">
+          <i class="ti ti-search"></i>
+          <span>Search medicine</span>
+          <div class="mockup-items">
+            <div class="mockup-item"><i class="ti ti-pill"></i> Search Medicines</div>
+            <div class="mockup-item"><i class="ti ti-nurse"></i> Book Nurse</div>
+            <div class="mockup-item"><i class="ti ti-building-hospital"></i> Pharmacy Visit</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick Actions -->
+  <section class="quick-actions">
+    <h2>Quick Actions</h2>
+    <div class="actions-grid">
+      <a *ngFor="let action of quickActions"
+         [routerLink]="action.route"
+         class="action-card"
+         [style.--card-color]="action.color">
+        <div class="action-icon">
+          <i class="ti {{ action.icon }}"></i>
+        </div>
+        <h3>{{ action.title }}</h3>
+        <p>{{ action.subtitle }}</p>
+        <div class="card-accent"></div>
+      </a>
+    </div>
+  </section>
+</div>

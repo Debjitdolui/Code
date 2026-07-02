@@ -1,0 +1,120 @@
+<div class="search-page">
+  <!-- Top Search Bar -->
+  <div class="search-top">
+    <form class="search-form" (ngSubmit)="onSearch()">
+      <i class="ti ti-search"></i>
+      <input type="text" placeholder="Search medicine" [(ngModel)]="searchQuery" name="q">
+      <button type="submit" class="search-btn">Search</button>
+    </form>
+    <div class="location-badge">
+      <i class="ti ti-map-pin"></i>
+      <span>Kolkata, WB</span>
+      <i class="ti ti-chevron-down"></i>
+    </div>
+  </div>
+
+  <div class="search-body">
+    <!-- Filters Sidebar -->
+    <aside class="filters-sidebar">
+      <h3><i class="ti ti-adjustments"></i> Filters</h3>
+
+      <div class="filter-group">
+        <label><i class="ti ti-map-pin"></i> Distance</label>
+        <select [(ngModel)]="distanceFilter" name="distance">
+          <option value="">Select Distance</option>
+          <option value="2">Within 2 km</option>
+          <option value="5">Within 5 km</option>
+          <option value="10">Within 10 km</option>
+          <option value="20">Within 20 km</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label><i class="ti ti-coin"></i> Price Range</label>
+        <div class="price-inputs">
+          <input type="number" placeholder="Min" [(ngModel)]="priceMin" name="priceMin">
+          <input type="number" placeholder="Max" [(ngModel)]="priceMax" name="priceMax">
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <label><i class="ti ti-arrows-sort"></i> Sort By</label>
+        <select [(ngModel)]="sortBy" name="sortBy">
+          <option value="recommended">Recommended</option>
+          <option value="price-low">Price: Low to High</option>
+          <option value="price-high">Price: High to Low</option>
+        </select>
+      </div>
+
+      <button class="clear-btn" (click)="clearFilters()">
+        <i class="ti ti-refresh"></i> Clear Filters
+      </button>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="search-results">
+      <!-- Recent Searches -->
+      <div class="recent-section" *ngIf="!hasSearched">
+        <h4 class="section-label">Recent Searches</h4>
+        <div class="recent-list" *ngIf="recentSearches.length > 0">
+          <button *ngFor="let term of recentSearches" class="recent-chip" (click)="searchRecent(term)">
+            <i class="ti ti-clock"></i> {{ term }}
+          </button>
+        </div>
+        <p *ngIf="recentSearches.length === 0" class="empty-text">No recent searches</p>
+      </div>
+
+      <!-- Loading -->
+      <div class="loading" *ngIf="isLoading">
+        <i class="ti ti-loader-2 spin"></i> Searching...
+      </div>
+
+      <!-- Results -->
+      <div *ngIf="hasSearched && !isLoading">
+        <h3 class="results-heading">
+          Search Results <span>({{ results.length }} pharmacies found)</span>
+        </h3>
+
+        <div class="results-list">
+          <div *ngFor="let medicine of results" class="result-card">
+            <div class="card-icon">
+              <i class="ti ti-pill"></i>
+            </div>
+
+            <div class="card-info">
+              <div class="card-header">
+                <h4>{{ medicine.pharmacy.pharmacyName }}</h4>
+                <div class="rating">
+                  <i class="ti ti-star-filled"></i>
+                  {{ getPharmacyRating(medicine.pharmacy.pharmacyId).average }}
+                  ({{ getPharmacyRating(medicine.pharmacy.pharmacyId).total }})
+                </div>
+              </div>
+              <p class="medicine-name">{{ medicine.medicineName }}</p>
+              <p class="distance"><i class="ti ti-map-pin"></i> 1.2 km away</p>
+              <span class="stock-badge in-stock" *ngIf="medicine.stockQuantity > 0">• In Stock</span>
+              <span class="stock-badge out-stock" *ngIf="medicine.stockQuantity === 0">• Out of Stock</span>
+            </div>
+
+            <div class="card-price">
+              <span class="price">₹{{ medicine.price }}</span>
+              <span class="mrp" *ngIf="medicine.mrp && medicine.mrp > medicine.price">
+                MRP ₹{{ medicine.mrp }}
+              </span>
+              <span class="discount" *ngIf="getDiscount(medicine) > 0">
+                {{ getDiscount(medicine) }}% OFF
+              </span>
+            </div>
+
+            <div class="card-actions">
+              <button class="wishlist-btn"><i class="ti ti-heart"></i> Wishlist</button>
+              <a class="details-link">View Details &gt;</a>
+            </div>
+          </div>
+        </div>
+
+        <p *ngIf="results.length === 0" class="empty-text">No medicines found matching "{{ searchQuery }}"</p>
+      </div>
+    </main>
+  </div>
+</div>

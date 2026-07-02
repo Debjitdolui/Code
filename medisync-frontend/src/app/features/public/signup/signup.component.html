@@ -1,0 +1,243 @@
+<div class="signup-page">
+  <div class="signup-container">
+    <!-- Left Side -->
+    <div class="signup-left">
+      <h1>Welcome to MediSync</h1>
+      <p class="subtitle">Your trusted platform for medicine availability and nurse assistance.</p>
+      <p class="desc">Create an account to find medicines, manage inventory, and get trusted nurse assistance.</p>
+
+      <div class="feature-list">
+        <div class="feature-item">
+          <div class="feature-icon"><i class="ti ti-download"></i></div>
+          <div>
+            <h4>Find Medicines</h4>
+            <p>Search and locate medicines from nearby pharmacies</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon"><i class="ti ti-user-heart"></i></div>
+          <div>
+            <h4>Nurse Assistant</h4>
+            <p>Book verified nurses for home care and support</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon"><i class="ti ti-building-hospital"></i></div>
+          <div>
+            <h4>Real-time Inventory</h4>
+            <p>Centralized inventory for accurate stock availability</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon"><i class="ti ti-shield-check"></i></div>
+          <div>
+            <h4>Secure & Reliable</h4>
+            <p>Your data is safe with us. We ensure privacy</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Side - SignUp Card -->
+    <div class="signup-right">
+      <div class="signup-card">
+        <div class="card-logo">
+          <i class="ti ti-heartbeat"></i>
+          <span>MediSync</span>
+        </div>
+
+        <h2>Create Your Account</h2>
+        <p class="card-subtitle">Register to access MediSync services.</p>
+
+        <div class="error-message" *ngIf="errorMessage">
+          <i class="ti ti-alert-circle"></i> {{ errorMessage }}
+        </div>
+
+        <div class="success-message" *ngIf="successMessage">
+          <i class="ti ti-circle-check"></i> {{ successMessage }}
+          <a routerLink="/login" class="go-login">Go to Login</a>
+        </div>
+
+        <form (ngSubmit)="onSubmit()" *ngIf="!successMessage">
+          <!-- Full Name -->
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <div class="input-wrapper">
+              <i class="ti ti-user"></i>
+              <input type="text" class="form-input" placeholder="Enter Your Full Name"
+                     [(ngModel)]="fullName" name="fullName" required>
+            </div>
+          </div>
+
+          <!-- Email + Phone side by side -->
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Email ID</label>
+              <div class="input-wrapper">
+                <i class="ti ti-mail"></i>
+                <input type="email" class="form-input" placeholder="Enter Your Email"
+                       [(ngModel)]="email" name="email" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Phone Number</label>
+              <div class="input-wrapper">
+                <i class="ti ti-phone"></i>
+                <input type="tel" class="form-input" placeholder="Phone No"
+                       [(ngModel)]="phone" name="phone">
+              </div>
+            </div>
+          </div>
+
+          <!-- Role Selection -->
+          <div class="form-group">
+            <label class="form-label">Choose Your Role</label>
+            <div class="role-selector">
+              <label class="role-option" [class.active]="selectedRole === 'user'">
+                <input type="radio" name="role" value="user" [(ngModel)]="selectedRole">
+                <i class="ti ti-user"></i> User
+              </label>
+              <label class="role-option" [class.active]="selectedRole === 'pharmacy'">
+                <input type="radio" name="role" value="pharmacy" [(ngModel)]="selectedRole">
+                <i class="ti ti-building-hospital"></i> Pharmacy
+              </label>
+              <label class="role-option" [class.active]="selectedRole === 'nurse'">
+                <input type="radio" name="role" value="nurse" [(ngModel)]="selectedRole">
+                <i class="ti ti-nurse"></i> Nurse
+              </label>
+            </div>
+          </div>
+
+          <!-- Pharmacy Extra Fields -->
+          <ng-container *ngIf="selectedRole === 'pharmacy'">
+            <div class="form-group">
+              <label class="form-label">Pharmacy Name</label>
+              <div class="input-wrapper">
+                <i class="ti ti-building"></i>
+                <input type="text" class="form-input" placeholder="Enter Pharmacy Name"
+                       [(ngModel)]="pharmacyName" name="pharmacyName" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">License Number</label>
+              <div class="input-wrapper">
+                <i class="ti ti-certificate"></i>
+                <input type="text" class="form-input" placeholder="License Number"
+                       [(ngModel)]="licenseNumber" name="licenseNumber" required>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Address</label>
+                <div class="input-wrapper">
+                  <i class="ti ti-map-pin"></i>
+                  <input type="text" class="form-input" placeholder="Address"
+                         [(ngModel)]="address" name="address" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">City</label>
+                <div class="input-wrapper">
+                  <i class="ti ti-building-community"></i>
+                  <input type="text" class="form-input" placeholder="City"
+                         [(ngModel)]="city" name="city" required>
+                </div>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">State</label>
+                <div class="input-wrapper">
+                  <i class="ti ti-map"></i>
+                  <input type="text" class="form-input" placeholder="State"
+                         [(ngModel)]="state" name="state" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Pincode</label>
+                <div class="input-wrapper">
+                  <i class="ti ti-hash"></i>
+                  <input type="text" class="form-input" placeholder="Pincode"
+                         [(ngModel)]="pincode" name="pincode" required>
+                </div>
+              </div>
+            </div>
+          </ng-container>
+
+          <!-- Nurse Extra Fields -->
+          <ng-container *ngIf="selectedRole === 'nurse'">
+            <div class="form-group">
+              <label class="form-label">Qualification</label>
+              <div class="input-wrapper">
+                <i class="ti ti-school"></i>
+                <input type="text" class="form-input" placeholder="e.g., B.Sc Nursing"
+                       [(ngModel)]="qualification" name="qualification" required>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">License Number</label>
+                <div class="input-wrapper">
+                  <i class="ti ti-certificate"></i>
+                  <input type="text" class="form-input" placeholder="License No."
+                         [(ngModel)]="nurseLicense" name="nurseLicense" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Specialization</label>
+                <div class="input-wrapper">
+                  <i class="ti ti-stethoscope"></i>
+                  <input type="text" class="form-input" placeholder="e.g., Home Care"
+                         [(ngModel)]="specialization" name="specialization" required>
+                </div>
+              </div>
+            </div>
+          </ng-container>
+
+          <!-- Password -->
+          <div class="form-group">
+            <label class="form-label">Create a password</label>
+            <div class="input-wrapper">
+              <i class="ti ti-lock"></i>
+              <input [type]="showPassword ? 'text' : 'password'" class="form-input"
+                     placeholder="Create a password"
+                     [(ngModel)]="password" name="password" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Confirm password</label>
+            <div class="input-wrapper">
+              <i class="ti ti-lock"></i>
+              <input [type]="showPassword ? 'text' : 'password'" class="form-input"
+                     placeholder="Confirm password"
+                     [(ngModel)]="confirmPassword" name="confirmPassword" required>
+            </div>
+          </div>
+
+          <!-- Terms -->
+          <div class="terms-check">
+            <label>
+              <input type="checkbox" [(ngModel)]="agreeTerms" name="agreeTerms">
+              I agree to the <a href="#">Terms of use</a> and <a href="#">privacy policy</a>
+            </label>
+          </div>
+
+          <!-- Submit -->
+          <button type="submit" class="btn-submit" [disabled]="isLoading">
+            <span *ngIf="!isLoading">Sign Up</span>
+            <span *ngIf="isLoading">Creating account...</span>
+          </button>
+        </form>
+
+        <div class="divider">
+          <span>or</span>
+        </div>
+
+        <p class="login-link">
+          Already have an account? <a routerLink="/login">Log In</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,117 @@
+<div class="nurse-booking">
+  <div class="booking-grid">
+    <!-- Left Section -->
+    <div class="left-section">
+      <h2>Select Service</h2>
+      <div class="services-grid">
+        <div *ngFor="let service of services; let i = index"
+             class="service-card"
+             [class.active]="selectedService?.serviceId === service.serviceId"
+             (click)="selectService(service)">
+          <div class="service-icon">
+            <i class="ti {{ getServiceIcon(i) }}"></i>
+          </div>
+          <h4>{{ service.serviceName }}</h4>
+          <p>{{ service.description }}</p>
+          <span class="service-price">₹{{ service.basePrice }}</span>
+        </div>
+      </div>
+
+      <div class="how-it-works">
+        <h3>How it works?</h3>
+        <div class="steps">
+          <div class="step">
+            <div class="step-icon"><i class="ti ti-list-check"></i></div>
+            <span>1. Select Service</span>
+          </div>
+          <i class="ti ti-arrow-right step-arrow"></i>
+          <div class="step">
+            <div class="step-icon"><i class="ti ti-user-search"></i></div>
+            <span>2. Choose Nurse</span>
+          </div>
+          <i class="ti ti-arrow-right step-arrow"></i>
+          <div class="step">
+            <div class="step-icon"><i class="ti ti-circle-check"></i></div>
+            <span>3. Confirm Booking</span>
+          </div>
+          <i class="ti ti-arrow-right step-arrow"></i>
+          <div class="step">
+            <div class="step-icon"><i class="ti ti-home-heart"></i></div>
+            <span>4. Nurse Arrives</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Section -->
+    <div class="right-section">
+      <h2>Available Nurses Near You</h2>
+      <div class="nurses-list">
+        <div *ngFor="let nurse of nurses" class="nurse-card">
+          <div class="nurse-avatar">
+            <i class="ti ti-user"></i>
+          </div>
+          <div class="nurse-info">
+            <h4>{{ nurse.fullName }}</h4>
+            <div class="nurse-meta">
+              <span class="rating"><i class="ti ti-star-filled"></i> {{ getNurseRating(nurse.nurseId).average }} ({{ getNurseRating(nurse.nurseId).total }})</span>
+              <span class="distance"><i class="ti ti-map-pin"></i> 2.1 km away</span>
+              <span class="status">• Available</span>
+            </div>
+          </div>
+          <button class="book-btn" (click)="openBooking(nurse)">Book Now</button>
+        </div>
+
+        <p *ngIf="nurses.length === 0" class="empty-text">No nurses available at the moment</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Booking Modal -->
+<div class="modal-overlay" *ngIf="showBookingModal" (click)="closeBooking()">
+  <div class="modal-card" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>Book Nurse</h3>
+      <button class="close-btn" (click)="closeBooking()"><i class="ti ti-x"></i></button>
+    </div>
+
+    <div *ngIf="!bookingSuccess" class="modal-body">
+      <p class="modal-subtitle">Booking with <strong>{{ selectedNurse?.fullName }}</strong></p>
+
+      <div class="form-group">
+        <label class="form-label">Service</label>
+        <input class="form-input" [value]="selectedService?.serviceName || 'Home Injection'" readonly>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Address</label>
+        <input class="form-input" placeholder="Enter your address" [(ngModel)]="bookingAddress">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Health Issue</label>
+        <textarea class="form-input" placeholder="Describe your health concern" [(ngModel)]="bookingHealthIssue" rows="3"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Date</label>
+          <input type="date" class="form-input" [(ngModel)]="bookingDate">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Preferred Time</label>
+          <input class="form-input" placeholder="e.g., 10:00 AM" [(ngModel)]="bookingTime">
+        </div>
+      </div>
+
+      <button class="btn-confirm" (click)="confirmBooking()" [disabled]="isBooking">
+        {{ isBooking ? 'Booking...' : 'Confirm Booking' }}
+      </button>
+    </div>
+
+    <div *ngIf="bookingSuccess" class="modal-body success-body">
+      <i class="ti ti-circle-check success-icon"></i>
+      <h3>Booking Confirmed!</h3>
+      <p>Your nurse booking request has been sent. You will receive a confirmation shortly.</p>
+      <button class="btn-confirm" (click)="closeBooking()">Close</button>
+    </div>
+  </div>
+</div>

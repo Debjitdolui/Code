@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>ER Diagram - Pharmacy Aggregator Platform</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #fff; font-family: 'Segoe UI', sans-serif; padding: 20px; }
+        h1 { text-align: center; margin-bottom: 10px; }
+        .legend {
+            display: flex; justify-content: center; gap: 40px; margin-bottom: 30px;
+            font-size: 14px; flex-wrap: wrap;
+        }
+        .legend-item { display: flex; align-items: center; gap: 8px; }
+        .legend-rect { width: 30px; height: 20px; border: 2px solid #333; background: #e8f4fd; }
+        .legend-oval { width: 34px; height: 20px; border: 2px solid #333; background: #fff3e0; border-radius: 50%; }
+        .legend-diamond { width: 20px; height: 20px; border: 2px solid #333; background: #e8f5e9; transform: rotate(45deg); }
+        .legend-oval-ul { width: 34px; height: 20px; border: 2px solid #333; background: #fce4ec; border-radius: 50%; }
+        svg { display: block; margin: 0 auto; }
+        .entity rect { fill: #e3f2fd; stroke: #1565c0; stroke-width: 2; }
+        .entity text { font-weight: bold; font-size: 11px; fill: #1565c0; }
+        .attribute ellipse { fill: #fff8e1; stroke: #f57f17; stroke-width: 1.5; }
+        .attribute text { font-size: 9px; fill: #333; }
+        .pk ellipse { fill: #fce4ec; stroke: #c62828; stroke-width: 1.5; }
+        .pk text { font-size: 9px; fill: #333; text-decoration: underline; }
+        .relationship polygon { fill: #e8f5e9; stroke: #2e7d32; stroke-width: 2; }
+        .relationship text { font-size: 9px; fill: #2e7d32; font-weight: bold; }
+        .line { stroke: #333; stroke-width: 1.2; }
+        .cardinality { font-size: 10px; fill: #d32f2f; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>ER Diagram - Pharmacy Aggregator Platform</h1>
+    <div class="legend">
+        <div class="legend-item"><div class="legend-rect"></div> Entity (Rectangle)</div>
+        <div class="legend-item"><div class="legend-oval"></div> Attribute (Oval)</div>
+        <div class="legend-item"><div class="legend-oval-ul"></div> Primary Key (Underlined Oval)</div>
+        <div class="legend-item"><div class="legend-diamond"></div> Relationship (Diamond)</div>
+    </div>
+
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 3600" width="2400" height="3600">
+
+        <!-- ============ SECTION 1: USERS & ROLES ============ -->
+
+        <!-- ROLES Entity -->
+        <g class="entity" transform="translate(200, 100)">
+            <rect x="-60" y="-20" width="120" height="40" rx="3"/>
+            <text text-anchor="middle" dy="5">ROLES</text>
+        </g>
+        <g class="pk" transform="translate(100, 50)">
+            <ellipse rx="35" ry="14"/>
+            <text text-anchor="middle" dy="4" style="text-decoration:underline">role_id</text>
+        </g>
+        <line class="line" x1="200" y1="80" x2="100" y2="64"/>
+        <g class="attribute" transform="translate(300, 50)">
+            <ellipse rx="38" ry="14"/>
+            <text text-anchor="middle" dy="4">role_name</text>
+        </g>
+        <line class="line" x1="200" y1="80" x2="300" y2="64"/>
+
+        <!-- USERS Entity -->
+        <g class="entity" transform="translate(600, 100)">
+            <rect x="-60" y="-20" width="120" height="40" rx="3"/>
+            <text text-anchor="middle" dy="5">USERS</text>
+        </g>
+        <g class="pk" transform="translate(600, 35)">
+            <ellipse rx="35" ry="14"/>
+            <text text-anchor="middle" dy="4" style="text-decoration:underline">user_id</text>
+        </g>
+        <line class="line" x1="600" y1="80" x2="600" y2="49"/>
+        <g class="attribute" transform="translate(490, 45)">
+            <ellipse rx="38" ry="14"/>
+            <text text-anchor="middle" dy="4">username</text>
+        </g>
+        <line class="line" x1="600" y1="80" x2="490" y2="59"/>
+        <g class="attribute" transform="translate(710, 45)">
+            <ellipse rx="30" ry="14"/>
+            <text text-anchor="middle" dy="4">email</text>
+        </g>
+        <line class="line" x1="600" y1="80" x2="710" y2="59"/>
+        <g class="attribute" transform="translate(750, 100)">
+            <ellipse rx="38" ry="14"/>
+            <text text-anchor="middle" dy="4">password</text>
+        </g>
+        <line class="line" x1="660" y1="100" x2="712" y2="100"/>
+        <g class="attribute" transform="translate(530, 155)">
+            <ellipse rx="30" ry="14"/>
+            <text text-anchor="middle" dy="4">phone</text>
+        </g>
+        <line class="line" x1="600" y1="120" x2="530" y2="141"/>
+        <g class="attribute" transform="translate(670, 155)">
+            <ellipse rx="30" ry="14"/>
+            <text text-anchor="middle" dy="4">status</text>
+        </g>
+        <line class="line" x1="600" y1="120" x2="670" y2="141"/>
+
+        <!-- HAS_ROLE Relationship -->
+        <g class="relationship" transform="translate(400, 100)">
+            <polygon points="0,-18 40,0 0,18 -40,0"/>
+            <text text-anchor="middle" dy="4">has_role</text>
+        </g>
+        <line class="line" x1="260" y1="100" x2="360" y2="100"/>
+        <line class="line" x1="440" y1="100" x2="540" y2="100"/>
+        <text class="cardinality" x="280" y="93">1</text>
+        <text class="cardinality" x="520" y="93">N</text>
+
+        <!-- ============ SECTION 2: USER_ADDRESSES ============ -->
+
+        <g class="entity" transform="translate(200, 280)">
+            <rect x="-75" y="-20" width="150" height="40" rx="3"/>
+            <text text-anchor="middle" dy="5">USER_ADDRESSES</text>
+        </g>
+        <g class="pk" transform="translate(80, 240)">
+            <ellipse rx="40" ry="14"/>
+            <text text-anchor="middle" dy="4" style="text-decoration:underline">address_id</text>
+        </g>
+        <line class="line" x1="200" y1="260" x2="120" y2="254"/>
+        <g class="attribute" transform="translate(200, 230)">
+            <ellipse rx="30" ry="14"/>
+            <text text-anchor="middle" dy="4">city</text>
+        </g>
+        <line class="line" x1="200" y1="260" x2="200" y2="244"/>
+        <g class="attribute" transform="translate(320, 240)">
+            <ellipse rx="35" ry="14"/>
+            <text text-anchor="middle" dy="4">latitude</text>
+        </g>
+        <line class="line" x1="275" y1="270" x2="285" y2="254"/>
+        <g class="attribute" transform="translate(100, 320)">
+            <ellipse rx="38" ry="14"/>
+            <text text-anchor="middle" dy="4">longitude</text>
+        </g>
+        <line class="line" x1="200" y1="300" x2="138" y2="306"/>
+        <g class="attribute" transform="translate(320, 320)">
+            <ellipse rx="35" ry="14"/>
+            <text text-anchor="middle" dy="4">pincode</text>
+        </g>
+        <line class="line" x1="275" y1="290" x2="285" y2="306"/>
+
+        <!-- has_address relationship -->
+        <g class="relationship" transform="translate(400, 220)">
+            <polygon points="0,-18 45,0 0,18 -45,0"/>
+            <text text-anchor="middle" dy="4">has_addr</text>
+        </g>
+        <line class="line" x1="600" y1="120" x2="600" y2="200" style="stroke:#333"/>
+        <line class="line" x1="600" y1="200" x2="445" y2="220"/>
+        <line class="line" x1="355" y1="220" x2="275" y2="260"/>
+        <text class="cardinality" x="570" y="195">1</text>
+        <text class="cardinality" x="290" y="250">N</text>
+
+        <!-- ============ SECTION 3: PHARMACIES ============ -->
+
+        <g class="entity" transform="translate(1100, 100)">
+            <rect x="-70" y="-20" width="140" height="40" rx="3"/>
+            <text text-anchor="middle" dy="5">PHARMACIES</text>
+        </g>
+        <g class="pk" transform="translate(1100, 35)">
+            <ellipse rx="45" ry="14"/>
+            <text text-anchor="middle" dy="4" style="text-decoration:underline">pharmacy_id</text>
+        </g>
+        <line class="line" x1="1100" y1="80" x2="1100" y2="49"/>
+        <g class="attribute" transform="translate(980, 50)">
+            <ellipse rx="45" ry="14"/>
+            <text text-anchor="middle" dy="4">pharm_name</text>
+        </g>
+        <line class="line" x1="1100" y1="80" x2="1025" y2="64"/>
+        <g class="attribute" transform="translate(1230, 50)">
+            <ellipse rx="40" ry="14"/>
+            <text text-anchor="middle" dy="4">license_no</text>
+        </g>
+        <line class="line" x1="1100" y1="80" x2="1190" y2="64"/>
+        <g class="attribute" transform="translate(1250, 100)">
+            <ellipse rx="35" ry="14"/>
+            <text text-anchor="middle" dy="4">address</text>
+        </g>
+        <line class="line" x1="1170" y1="100" x2="1215" y2="100"/>
+        <g class="attribute" transform="translate(1050, 155)">
+            <ellipse rx="35" ry="14"/>
+            <text text-anchor="middle" dy="4">latitude</text>
+        </g>
+        <line class="line" x1="1100" y1="120" x2="1050" y2="141"/>
+        <g class="attribute" transform="translate(1180, 155)">
+            <ellipse rx="38" ry="14"/>
+            <text text-anchor="middle" dy="4">longitude</text>
+        </g>
+        <line class="line" x1="1100" y1="120" x2="1180" y2="141"/>
+        <g class="attribute" transform="translate(980, 155)">
+            <ellipse rx="30" ry="14"/>
+            <text text-anchor="middle" dy="4">status</text>
+        </g>
+        <line class="line" x1="1060" y1="120" x2="1010" y2="141"/>
+
+        <!-- OWNS relationship (users -> pharmacies) -->
+        <g class="relationship" transform="translate(850, 100)">
+            <polygon points="0,-18 40,0 0,18 -40,0"/>
+            <text text-anchor="middle" dy="4">owns</text>
+        </g>
+        <line class="line" x1="660" y1="100" x2="810" y2="100"/>
+        <line class="line" x1="890" y1="100" x2="1030" y2="100"/>
+        <text class="cardinality" x="690" y="93">1</text>
+        <text class="cardinality" x="1010" y="93">N</text>
+
+        <!-- ============ SECTION 4: MEDICINES ============ -->
+
+        <g class="entity" transform="translate(1100, 350)">
+            <rect x="-65" y="-20" width="130" height="40" rx="3"/>
+            <text text-anchor="middle" dy="5">MEDICINES</text>
+        </g>
+        <g class="pk" transform="translate(1100, 285)">
+            <ellipse rx="45" ry="14"/>
+            <text text-anchor="middle" dy="4" style="text-decoration:underline">medicine_id</text>
+        </g>
+        <line class="line" x1="1100" y1="330" x2="1100" y2="299"/>
+        <g class="attribute" transform="translate(980, 310)">
+            <ellipse rx="43" ry="14"/>
+            <text text-anchor="middle" dy="4">med_name</text>
+        </g>
+        <line class="line" x1="1100" y1="330" x2="1023" y2="324"/>
+        <g class="attribute" transform="translate(1230, 310)">
+            <ellipse rx="30" ry="14"/>
+            <text text-anchor="middle" dy="4">price</text>
+        </g>
+        <line class="line" x1="1100" y1="330" x2="1200" y2="324"/>
+        <g class="attribute" transform="translate(1250, 350)">
+            <ellipse rx="30" ry="14"/>
+            <text text-anchor="middle" dy="4">stock</text>
+        </g>
+        <line class="line" x1="1165" y1="350" x2="1220" y2="350"/>
+        <g class="attribute" transform="translate(1000, 395)">
+            <ellipse rx="38" ry="14"/>
+            <text text-anchor="middle" dy="4">expiry_date</text>
+        </g>
+        <line class="line" x1="1100" y1="370" x2="1038" y2="381"/>
+        <g class="attribute" transform="translate(1220, 395)">
+            <ellipse rx="42" ry="14"/>
+            <text text-anchor="middle" dy="4">manufacturer</text>
+        </g>
+        <line class="line" x1="1100" y1="370" x2="1178" y2="381"/>
+
+        <!-- STOCKS relationship (pharmacies -> medicines) -->
+        <g class="relationship" transform="translate(1100, 230)">
+            <polygon points="0,-18 40,0 0,18 -40,0"/>
+            <text text-anchor="middle" dy="4">stocks</text>
+        </g>
+        <line class="line" x1="1100" y1="140" x2="1100" y2="212"/>
+        <line class="line" x1="1100" y1="248" x2="1100" y2="330"/>
+        <text class="cardinality" x="1110" y="180">1</text>
+        <text class="cardinality" x="1110" y="310">N</text>
+
+        <!-- ============ SECTION 5: MEDICINE_CATEGORIES ============ -->
+
+        <g class="entity" transform="translate(1450, 350)">
+            <rect x="-85" y="-20" width="170" height="40" rx="3"/>
+            <text text-anchor="middle" dy="5">MEDICINE_CATEGORIES</text>
+        </g>
+        <g class="pk" transform="translate(1450, 285)">
+            <ellipse rx="42" ry="14"/>
+            <text text-anchor="middle" dy="4" style="text-decoration:underline">category_id</text>
+        </g>
+        <line class="line" x1="1450" y1="330" x2="1450" y2="299"/>
+        <g class="attribute" transform="translate(1580, 310)">
+            <ellipse rx="45" ry="14"/>
+            <text text-anchor="middle" dy="4">category_name</text>
+        </g>
+        <line class="line" x1="1450" y1="330" x2="1535" y2="324"/>
+
+        <!-- belongs_to relationship (medicines -> categories) -->
+        <g class="relationship" transform="translate(1280, 350)">
+            <polygon points="0,-18 45,0 0,18 -45,0"/>
+            <text text-anchor="middle" dy="4">belongs</text>
+        </g>
+        <line class="line" x1="1165" y1="350" x2="1235" y2="350"/>
+        <line class="line" x1="1325" y1="350" x2="1365" y2="350"/>
+        <text class="cardinality" x="1185" y="343">N</text>
+        <text class="cardinality" x="1350" y="343">1</text>
+
+        <!-- ============ SECTION 6: INVENTORY_LOGS ============ -->
+
+        <g class="entity" transform="translate(1100, 550)">
+            <rect x="-72" y="-20" width="144" height="40" rx="3"/>
+            <text text-anchor="middle" dy="5">INVENTORY_LOGS</text>
+        </g>
+        <g class="pk" transform="translate(1100, 490)">
+            <ellipse rx="30" ry="14"/>
+            <text text-anchor="middle" dy="4" style="text-decoration:underline">log_id</text>
+        </g>
+        <line class="line" x1="1100" y1="530" x2="1100" y2="504"/>
+        <g class="attribute" transform="translate(990, 510)">
+            <ellipse rx="40" ry="14"/>
+            <text text-anchor="middle" dy="4">action_type</text>
+        </g>
+        <line class="line" x1="1100" y1="530" x2="1030" y2="524"/>
+        <g class="attribute" transform="translate(1230, 510)">
+            <ellipse rx="40" ry="14"/>
+            <text text-anchor="middle" dy="4">qty_change</text>
+        </g>
+        <line class="line" x1="1100" y1="530" x2="1190" y2="524"/>
+        <g class="attribute" transform="translate(1230, 560)">
+            <ellipse rx="40" ry="14"/>
+            <text text-anchor="middle" dy="4">stock_after</text>
+        </g>
+        <line class="line" x1="1172" y1="550" x2="1190" y2="546"/>
+
+        <!-- tracks relationship (medicines -> inventory_logs) -->
+        <g class="relationship" transform="translate(1100, 460)">
+            <polygon points="0,-18 40,0 0,18 -40,0"/>
+            <text text-anchor="middle" dy="4">tracks</text>
+        </g>
+        <line class="line" x1="1100" y1="390" x2="1100" y2="442"/>
+        <line class="line" x1="1100" y1="478" x2="1100" y2="530"/>
+        <text class="cardinality" x="1110" y="420">1</text>
+        <text class="cardinality" x="1110" y="515">N</text>
+
+        <!-- ============ SECTION 7: NURSES ============ -->
+
+        <g class="entity" transform="translate(600, 450)">
+            <rect x="-55" y="-20" width="110" height="40" rx="3"/>
+            <text text-anchor="middle" dy="5">NURSES</text>
+        </g>
+        <g class="pk" transform="translate(600, 385)">
+            <ellipse rx="38" ry="14"/>
+            <text text-anchor="middle" dy="4" style="text-decoration:underline">nurse_id</text>
+        </g>
+        <line class="line" x1="600" y1="430" x2="600" y2="399"/>
+        <g class="attribute" transform="translate(490, 410)">
+            <ellipse rx="38" ry="14"/>
+            <text text-anchor="middle" dy="4">full_name</text>
+        </g>
+        <line class="line" x1="600" y1="430" x2="528" y2="424"/>
+        <g class="attribute" transform="translate(720, 410)">
+            <ellipse rx="45" ry="14"/>
+            <text text-anchor="middle" dy="4">qualification</text>
+        </g>
+        <line class="line" x1="600" y1="430" x2="675" y2="424"/>
+        <g class="attribute" transform="translate(490, 490)">
+            <ellipse rx="38" ry="14"/>
+            <text text-anchor="middle" dy="4">license_no</text>
+        </g>
+        <line class="line" x1="600" y1="470" x2="528" y2="476"/>
+        <g class="attribute" transform="translate(720, 460)">
+            <ellipse rx="40" ry="14"/>
+            <text text-anchor="middle" dy="4">availability</text>
+        </g>
+        <line class="line" x1="655" y1="450" x2="680" y2="446"/>
+        <g class="attribute" transform="translate(720, 490)">
+            <ellipse rx="42" ry="14"/>
+            <text text-anchor="middle" dy="4">approval_sts</text>
+        </g>
+        <line class="line" x1="655" y1="470" x2="678" y2="476"/>
+
+        <!-- is_a relationship (users -> nurses) 1:1 -->
+        <g class="relationship" transform="translate(600, 300)">
+            <polygon points="0,-18 35,0 0,18 -35,0"/>
+            <text text-anchor="middle" dy="4">is_a</text>
+        </g>
+        <line class="line" x1="600" y1="120" x2="600" y2="282"/>
+        <line class="line" x1="600" y1="318" x2="600" y2="430"/>
+        <text class="cardinality" x="610" y="250">1</text>
+        <text class="cardinality" x="610" y="360">1</text>
+
+        <!-- ============ SECTION 8: NURSE_SERVICES ============ -->
+
+        <g class="entity" transform="translate(200, 650)">
+            <rect x="-75" y="-20" width="150" height="40" rx="3"/>
+            <text text-anchor="middle" dy="5">NURSE_SERVICES</text>
+        </g>
+        <g class="pk" transform="translate(80, 620)">
+            <ellipse rx="38" ry="14"/>
+            <text text-anchor="middle" dy="4" style="text-decoration:underline">service_id</text>
+        </g>
+        <line class="line" x1="200" y1="630" x2="118" y2="634"/>
+        <g class="attribute" transform="translate(200, 600)">
+            <ellipse rx="45" ry="14"/>
+            <text text-anchor="middle" dy="4">service_name</text>
+        </g>
+        <line class="line" x1="200" y1="630" x2="200" y2="614"/>
+        <g class="attribute" transform="translate(330, 620)">
+            <ellipse rx="38" ry="14"/>
+            <text text-anchor="middle" dy="4">base_price</text>
+        </g>
+        <line class="line" x1="275" y1="640" x2="292" y2="634"/>
+
+        <!-- ============ SECTION 9: NURSE_REQUESTS ============ -->
+
+        <g class="entity" transform="translate(600, 700)">
+            <rect x="-80" y="-20" width="160" height="40" rx="3"/>
+            <text text-anchor="middle" dy="5">NURSE_REQUESTS</text>
+        </g>
+        <g class="pk" transform="translate(600, 635)">
+            <ellipse rx="40" ry="14"/>
+            <text text-anchor="middle" dy="4" style="text-decoration:underline">request_id</text>
+        </g>
+        <line class="line" x1="600" y1="680" x2="600" y2="649"/>
+        <g class="attribute" transform="translate(490, 660)">
+            <ellipse rx="35" ry="14"/>
+            <text text-anchor="middle" dy="4">address</text>
+        </g>
+        <line class="line" x1="600" y1="680" x2="525" y2="674"/>
+        <g class="attribute" transform="translate(730, 660)">
+            <ellipse rx="42" ry="14"/>
+            <text text-anchor="middle" dy="4">health_issue</text>
+        </g>
+        <line class="line" x1="600" y1="680" x2="688" y2="674"/>
+        <g class="attribute" transform="translate(490, 745)">
+            <ellipse rx="38" ry="14"/>
+            <text text-anchor="middle" dy="4">req_status</text>
+        </g>
+        <line class="line" x1="600" y1="720" x2="528" y2="731"/>
+        <g class="attribute" transform="translate(730, 745)">
+            <ellipse rx="38" ry="14"/>
+            <text text-anchor="middle" dy="4">req_date</text>
+        </g>
+        <line class="line" x1="600" y1="720" x2="692" y2="731"/>
+
+        <!-- assigned relationship (nurses -> nurse_requests) -->
+        <g class="relationship" transform="translate(600, 590)">
+            <polygon points="0,-18 45,0 0,18 -45,0"/>
+            <text text-anchor="middle" dy="4">assigned</text>
+        </g>
+        <line class="line" x1="600" y1="490" x2="600" y2="572"/>
+        <line class="line" x1="600" y1="608" x2="600" y2="680"/>
+        <text class="cardinality" x="610" y="540">1</text>
+        <text class="cardinality" x="610" y="655">N</text>
+
+        <!-- service_type relationship (nurse_services -> nurse_requests) -->
+        <g class="relationship" transform="translate(380, 680)">
+            <polygon points="0,-18 45,0 0,18 -45,0"/>
+            <text text-anchor="middle" dy="4">type_of</text>
+        </g>
+        <line class="line" x1="275" y1="660" x2="335" y2="680"/>
+        <line class="line" x1="425" y1="680" x2="520" y2="700"/>
+        <text class="cardinality" x="300" y="665">1</text>
+        <text class="cardinality" x="500" y="695">N</text>
+
+        <!-- ============ SECTION 10: PRESCRIPTION_SEARCHES ============ -->
+
+        <g class="entity" transform="translate(600, 950)">
+            <rect x="-100" y="-20" width="200" height="40" rx="3"/>
+            <text text-anchor="middle" dy="5">PRESCRIPTION_SEARCHES</text>
+        </g>
+        <g class="pk" transform="translate(600, 885)">
+            <ellipse rx="38" ry="14"/>
+            <text text-anchor="middle" dy="4" style="text-decoration:underline">search_id</text>
+        </g>
+        <line class="line" x1="600" y1="930" x2="600" y2="899"/>
+        <g class="attribute" transform="translate(470, 905)">
+            <ellipse rx="38" ry="14"/>
+            <text text-anchor="middle" dy="4">latitude</text>
+        </g>
+        <line class="line" x1="600" y1="930" x2="508" y2="919"/>
+        <g class="attribute" transform="translate(740, 905)">
+            <ellipse rx="38" ry="14"/>
+            <text text-anchor="middle" dy="4">longitude</text>
+        </g>
+        <line class="line" x1="600" y1="930" x2="702" y2="919"/>
+        <g class="attribute" transform="translate(470, 990)">
+            <ellipse rx="42" ry="14"/>
+            <text text-anchor="middle" dy="4">max_dist_km</text>
+        </g>
+        <line class="line" x1="600" y1="970" x2="512" y2="976"/>
+
+        <!-- performs relationship (users -> prescription_searches) -->
+        <g class="relationship" transform="translate(350, 850)">
+            <polygon points="0,-18 45,0 0,18 -45,0"/>
+            <text text-anchor="middle" dy="4">performs</text>
+        </g>
+        <line class="line" x1="600" y1="120" x2="350" y2="120" style="stroke:#999; stroke-dasharray:4"/>
+        <line class="line" x1="350" y1="120" x2="350" y2="832"/>
+        <line class="line" x1="350" y1="868" x2="350" y2="930" />
+        <line class="line" x1="350" y1="930" x2="500" y2="950"/>
+        <text class="cardinality" x="340" y="200">1</text>
+        <text class="cardinality" x="450" y="945">N</text>
+
+        <!-- ============ SECTION 11: PRESCRIPTION_SEARCH_ITEMS ============ -->
+
+        <g class="entity" transform="translate(300, 1100)">
+            <rect x="-105" y="-20" width="210" height="40" rx="3"/>
+            <text text-anchor="middle" dy="5">PRESCRIPTION_SEARCH_ITEMS</text>
+        </g>
+        <g class="pk" transform="translate(180, 1070)">
+            <ellipse rx="33" ry="14"/>
+            <text text-anchor="middle" dy="4" style="text-decoration:underline">item_id</text>
+        </g>
+        <line class="line" x1="300" y1="1080" x2="213" y2="1084"/>
+        <g class="attribute" transform="translate(430, 1070)">
+            <ellipse rx="45" ry="14"/>
+            <text text-anchor="middle" dy="4">medicine_name</text>
+        </g>
+        <line class="line" x1="300" y1="1080" x2="385" y2="1084"/>
+
+        <!-- contains relationship (searches -> items) -->
+        <g class="relationship" transform="translate(440, 1030)">
+            <polygon points="0,-18 45,0 0,18 -45,0"/>
+            <text text-anchor="middle" dy="4">contains</text>
+        </g>
+        <line class="line" x1="600" y1="970" x2="485" y2="1030"/>
+        <line class="line" x1="395" y1="1030" x2="300" y2="1080"/>
+        <text class="cardinality" x="560" y="990">1</text>
+        <text class="cardinality" x="330" y="1065">N</text>
+
+        <!-- ============ SECTION 12: PRESCRIPTION_SEARCH_RESULTS ============ -->
+
+        <g class="entity" transform="translate(900, 1100)">
+            <rect x="-115" y="-20" width="230" height="40" rx="3"/>
+            <text text-anchor="middle" dy="5">PRESCRIPTION_SEARCH_RESULTS</text>
+        </g>
+        <g class="pk" transform="translate(900, 1040)">
+            <ellipse rx="35" ry="14"/>
+            <text text-anchor="middle" dy="4" style="text-decoration:underline">result_id</text>
+        </g>
+        <line class="line" x1="900" y1="1080" x2="900" y2="1054"/>
+        <g class="attribute" transform="translate(780, 1055)">
+            <ellipse rx="38" ry="14"/>
+            <text text-anchor="middle" dy="4">total_price</text>
+        </g>
+        <line class="line" x1="900" y1="1080" x2="818" y2="1069"/>
+        <g class="attribute" transform="translate(1050, 1055)">
+            <ellipse rx="40" ry="14"/>
+            <text text-anchor="middle" dy="4">distance_km</text>
+        </g>
+        <line class="line" x1="900" y1="1080" x2="1010" y2="1069"/>
+        <g class="attribute" transform="translate(900, 1155)">
+            <ellipse rx="50" ry="14"/>
+            <text text-anchor="middle" dy="4">has_all_meds</text>
+        </g>
+        <line class="line" x1="900" y1="1120" x2="900" y2="1141"/>
+
+        <!-- returns relationship (searches -> results) -->
+        <g class="relationship" transform="translate(760, 1030)">
+            <polygon points="0,-18 40,0 0,18 -40,0"/>
+            <text text-anchor="middle" dy="4">returns</text>
+        </g>
+        <line class="line" x1="700" y1="970" x2="720" y2="1030"/>
+        <line class="line" x1="800" y1="1030" x2="900" y2="1080"/>
+        <text class="cardinality" x="700" y="995">1</text>
+        <text class="cardinality" x="860" y="1065">N</text>
+
+        <!-- ============ SECTION 13: PHARMACY_REVIEWS ============ -->
+
+        <g class="entity" transform="translate(1500, 550)">
+            <rect x="-85" y="-20" width="170" height="40" rx="3"/>
+            <text text-anchor="middle" dy="5">PHARMACY_REVIEWS</text>
+        </g>
+        <g class="pk" transform="translate(1500, 490)">
+            <ellipse rx="38" ry="14"/>
+            <text text-anchor="middle" dy="4" style="text-decoration:underline">review_id</text>
+        </g>
+        <line class="line" x1="1500" y1="530" x2="1500" y2="504"/>
+        <g class="attribute" transform="translate(1390, 510)">
+            <ellipse rx="28" ry="14"/>
+            <text text-anchor="middle" dy="4">rating</text>
+        </g>
+        <line class="line" x1="1500" y1="530" x2="1418" y2="524"/>
+        <g class="attribute" transform="translate(1630, 510)">
+            <ellipse rx="40" ry="14"/>
+            <text text-anchor="middle" dy="4">review_text</text>
+        </g>
+        <line class="line" x1="1500" y1="530" x2="1590" y2="524"/>
+
+        <!-- receives_review relationship (pharmacies -> pharmacy_reviews) -->
+        <g class="relationship" transform="translate(1350, 450)">
+            <polygon points="0,-18 40,0 0,18 -40,0"/>
+            <text text-anchor="middle" dy="4">rated</text>
+        </g>
+        <line class="line" x1="1170" y1="100" x2="1350" y2="100" style="stroke:#999;stroke-dasharray:4"/>
+        <line class="line" x1="1350" y1="100" x2="1350" y2="432"/>
+        <line class="line" x1="1350" y1="468" x2="1350" y2="530"/>
+        <line class="line" x1="1350" y1="530" x2="1415" y2="550"/>
+        <text class="cardinality" x="1360" y="200">1</text>
+        <text class="cardinality" x="1390" y="545">N</text>
+
+        <!-- ============ SECTION 14: NURSE_REVIEWS ============ -->
+
+        <g class="entity" transform="translate(200, 450)">
+            <rect x="-75" y="-20" width="150" height="40" rx="3"/>
+            <text text-anchor="middle" dy="5">NURSE_REVIEWS</text>
+        </g>
+        <g class="pk" transform="translate(80, 420)">
+            <ellipse rx="38" ry="14"/>
+            <text text-anchor="middle" dy="4" style="text-decoration:underline">review_id</text>
+        </g>
+        <line class="line" x1="200" y1="430" x2="118" y2="434"/>
+        <g class="attribute" transform="translate(200, 400)">
+            <ellipse rx="28" ry="14"/>
+            <text text-anchor="middle" dy="4">rating</text>
+        </g>
+        <line class="line" x1="200" y1="430" x2="200" y2="414"/>
+        <g class="attribute" transform="translate(330, 420)">
+            <ellipse rx="40" ry="14"/>
+            <text text-anchor="middle" dy="4">review_text</text>
+        </g>
+        <line class="line" x1="275" y1="440" x2="290" y2="434"/>
+
+        <!-- rated_nurse relationship (nurses -> nurse_reviews) -->
+        <g class="relationship" transform="translate(400, 450)">
+            <polygon points="0,-18 40,0 0,18 -40,0"/>
+            <text text-anchor="middle" dy="4">rated</text>
+        </g>
+        <line class="line" x1="545" y1="450" x2="440" y2="450"/>
+        <line class="line" x1="360" y1="450" x2="275" y2="450"/>
+        <text class="cardinality" x="515" y="443">1</text>
+        <text class="cardinality" x="290" y="443">N</text>
+
+        <!-- ============ SECTION 15: NOTIFICATIONS ============ -->
+
+        <g class="entity" transform="translate(1500, 700)">
+            <rect x="-75" y="-20" width="150" height="40" rx="3"/>
+            <text text-anchor="middle" dy="5">NOTIFICATIONS</text>
+        </g>
+        <g class="pk" transform="translate(1500, 640)">
+            <ellipse rx="48" ry="14"/>
+            <text text-anchor="middle" dy="4" style="text-decoration:underline">notification_id</text>
+        </g>
+        <line class="line" x1="1500" y1="680" x2="1500" y2="654"/>
+        <g class="attribute" transform="translate(1380, 670)">
+            <ellipse rx="25" ry="14"/>
+            <text text-anchor="middle" dy="4">title</text>
+        </g>
+        <line class="line" x1="1500" y1="680" x2="1405" y2="684"/>
+        <g class="attribute" transform="translate(1630, 670)">
+            <ellipse rx="35" ry="14"/>
+            <text text-anchor="middle" dy="4">message</text>
+        </g>
+        <line class="line" x1="1575" y1="700" x2="1595" y2="684"/>
+        <g class="attribute" transform="translate(1380, 740)">
+            <ellipse rx="28" ry="14"/>
+            <text text-anchor="middle" dy="4">is_read</text>
+        </g>
+        <line class="line" x1="1500" y1="720" x2="1408" y2="726"/>
+        <g class="attribute" transform="translate(1630, 740)">
+            <ellipse rx="28" ry="14"/>
+            <text text-anchor="middle" dy="4">type</text>
+        </g>
+        <line class="line" x1="1575" y1="720" x2="1602" y2="726"/>
+
+        <!-- ============ SECTION 16: SUPPORT_TICKETS ============ -->
+
+        <g class="entity" transform="translate(1500, 950)">
+            <rect x="-80" y="-20" width="160" height="40" rx="3"/>
+            <text text-anchor="middle" dy="5">SUPPORT_TICKETS</text>
+        </g>
+        <g class="pk" transform="translate(1500, 890)">
+            <ellipse rx="35" ry="14"/>
+            <text text-anchor="middle" dy="4" style="text-decoration:underline">ticket_id</text>
+        </g>
+        <line class="line" x1="1500" y1="930" x2="1500" y2="904"/>
+        <g class="attribute" transform="translate(1380, 910)">
+            <ellipse rx="32" ry="14"/>
+            <text text-anchor="middle" dy="4">subject</text>
+        </g>
+        <line class="line" x1="1500" y1="930" x2="1412" y2="924"/>
+        <g class="attribute" transform="translate(1640, 910)">
+            <ellipse rx="40" ry="14"/>
+            <text text-anchor="middle" dy="4">description</text>
+        </g>
+        <line class="line" x1="1580" y1="940" x2="1600" y2="924"/>
+        <g class="attribute" transform="translate(1380, 990)">
+            <ellipse rx="30" ry="14"/>
+            <text text-anchor="middle" dy="4">status</text>
+        </g>
+        <line class="line" x1="1500" y1="970" x2="1410" y2="976"/>
+
+        <!-- ============ SECTION 17: SUPPORT_RESPONSES ============ -->
+
+        <g class="entity" transform="translate(1500, 1100)">
+            <rect x="-90" y="-20" width="180" height="40" rx="3"/>
+            <text text-anchor="middle" dy="5">SUPPORT_RESPONSES</text>
+        </g>
+        <g class="pk" transform="translate(1500, 1040)">
+            <ellipse rx="42" ry="14"/>
+            <text text-anchor="middle" dy="4" style="text-decoration:underline">response_id</text>
+        </g>
+        <line class="line" x1="1500" y1="1080" x2="1500" y2="1054"/>
+        <g class="attribute" transform="translate(1370, 1060)">
+            <ellipse rx="45" ry="14"/>
+            <text text-anchor="middle" dy="4">response_text</text>
+        </g>
+        <line class="line" x1="1500" y1="1080" x2="1415" y2="1074"/>
+
+        <!-- has_responses relationship (tickets -> responses) -->
+        <g class="relationship" transform="translate(1500, 1020)">
+            <polygon points="0,-14 35,0 0,14 -35,0"/>
+            <text text-anchor="middle" dy="4">has</text>
+        </g>
+        <line class="line" x1="1500" y1="970" x2="1500" y2="1006"/>
+        <line class="line" x1="1500" y1="1034" x2="1500" y2="1080"/>
+        <text class="cardinality" x="1510" y="990">1</text>
+        <text class="cardinality" x="1510" y="1065">N</text>
+
+        <!-- ============ SECTION 18: ADMIN_ACTIVITY_LOGS ============ -->
+
+        <g class="entity" transform="translate(1800, 100)">
+            <rect x="-95" y="-20" width="190" height="40" rx="3"/>
+            <text text-anchor="middle" dy="5">ADMIN_ACTIVITY_LOGS</text>
+        </g>
+        <g class="pk" transform="translate(1800, 40)">
+            <ellipse rx="30" ry="14"/>
+            <text text-anchor="middle" dy="4" style="text-decoration:underline">log_id</text>
+        </g>
+        <line class="line" x1="1800" y1="80" x2="1800" y2="54"/>
+        <g class="attribute" transform="translate(1680, 55)">
+            <ellipse rx="28" ry="14"/>
+            <text text-anchor="middle" dy="4">action</text>
+        </g>
+        <line class="line" x1="1800" y1="80" x2="1708" y2="69"/>
+        <g class="attribute" transform="translate(1930, 55)">
+            <ellipse rx="42" ry="14"/>
+            <text text-anchor="middle" dy="4">entity_type</text>
+        </g>
+        <line class="line" x1="1800" y1="80" x2="1888" y2="69"/>
+        <g class="attribute" transform="translate(1930, 130)">
+            <ellipse rx="28" ry="14"/>
+            <text text-anchor="middle" dy="4">details</text>
+        </g>
+        <line class="line" x1="1800" y1="120" x2="1902" y2="116"/>
+
+        <!-- logs relationship (users -> admin_logs) -->
+        <g class="relationship" transform="translate(1650, 100)">
+            <polygon points="0,-18 35,0 0,18 -35,0"/>
+            <text text-anchor="middle" dy="4">logs</text>
+        </g>
+        <line class="line" x1="660" y1="85" x2="1615" y2="100" style="stroke:#999;stroke-dasharray:4"/>
+        <line class="line" x1="1685" y1="100" x2="1705" y2="100"/>
+        <text class="cardinality" x="1620" y="93">1</text>
+        <text class="cardinality" x="1690" y="93">N</text>
+
+        <!-- ============ SECTION 19: PASSWORD_RESETS ============ -->
+
+        <g class="entity" transform="translate(900, 250)">
+            <rect x="-78" y="-20" width="156" height="40" rx="3"/>
+            <text text-anchor="middle" dy="5">PASSWORD_RESETS</text>
+        </g>
+        <g class="pk" transform="translate(900, 195)">
+            <ellipse rx="35" ry="14"/>
+            <text text-anchor="middle" dy="4" style="text-decoration:underline">reset_id</text>
+        </g>
+        <line class="line" x1="900" y1="230" x2="900" y2="209"/>
+        <g class="attribute" transform="translate(800, 205)">
+            <ellipse rx="35" ry="14"/>
+            <text text-anchor="middle" dy="4">otp_code</text>
+        </g>
+        <line class="line" x1="900" y1="230" x2="835" y2="219"/>
+        <g class="attribute" transform="translate(1020, 205)">
+            <ellipse rx="38" ry="14"/>
+            <text text-anchor="middle" dy="4">expires_at</text>
+        </g>
+        <line class="line" x1="900" y1="230" x2="982" y2="219"/>
+
+        <!-- resets relationship (users -> password_resets) -->
+        <g class="relationship" transform="translate(750, 200)">
+            <polygon points="0,-18 35,0 0,18 -35,0"/>
+            <text text-anchor="middle" dy="4">resets</text>
+        </g>
+        <line class="line" x1="660" y1="120" x2="715" y2="200"/>
+        <line class="line" x1="785" y1="200" x2="822" y2="250"/>
+        <text class="cardinality" x="680" y="155">1</text>
+        <text class="cardinality" x="810" y="235">N</text>
+
+        <!-- ============ SECTION 20: USER_SESSIONS ============ -->
+
+        <g class="entity" transform="translate(900, 400)">
+            <rect x="-72" y="-20" width="144" height="40" rx="3"/>
+            <text text-anchor="middle" dy="5">USER_SESSIONS</text>
+        </g>
+        <g class="pk" transform="translate(900, 345)">
+            <ellipse rx="38" ry="14"/>
+            <text text-anchor="middle" dy="4" style="text-decoration:underline">session_id</text>
+        </g>
+        <line class="line" x1="900" y1="380" x2="900" y2="359"/>
+        <g class="attribute" transform="translate(1030, 370)">
+            <ellipse rx="45" ry="14"/>
+            <text text-anchor="middle" dy="4">session_token</text>
+        </g>
+        <line class="line" x1="972" y1="400" x2="985" y2="384"/>
+        <g class="attribute" transform="translate(1030, 420)">
+            <ellipse rx="38" ry="14"/>
+            <text text-anchor="middle" dy="4">expires_at</text>
+        </g>
+        <line class="line" x1="972" y1="400" x2="992" y2="406"/>
+
+        <!-- sessions relationship (users -> sessions) -->
+        <g class="relationship" transform="translate(780, 320)">
+            <polygon points="0,-14 35,0 0,14 -35,0"/>
+            <text text-anchor="middle" dy="4">has</text>
+        </g>
+        <line class="line" x1="650" y1="120" x2="750" y2="320"/>
+        <line class="line" x1="815" y1="320" x2="828" y2="400"/>
+        <text class="cardinality" x="690" y="200">1</text>
+        <text class="cardinality" x="825" y="370">N</text>
+
+    </svg>
+</body>
+</html>

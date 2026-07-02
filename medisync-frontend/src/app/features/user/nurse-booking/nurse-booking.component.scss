@@ -1,0 +1,175 @@
+.nurse-booking {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.booking-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 32px;
+}
+
+// Left
+.left-section h2, .right-section h2 {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 16px;
+}
+
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 32px;
+}
+
+.service-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+
+  &:hover { border-color: var(--primary); }
+  &.active { border-color: var(--primary); background: var(--primary-light); }
+
+  .service-icon {
+    width: 44px; height: 44px; margin: 0 auto 10px;
+    background: var(--bg); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    i { font-size: 20px; color: var(--primary); }
+  }
+
+  h4 { font-size: 13px; font-weight: 600; color: var(--primary); margin-bottom: 4px; }
+  p { font-size: 11px; color: var(--text-muted); line-height: 1.3; margin-bottom: 6px; }
+  .service-price { font-size: 12px; font-weight: 600; color: var(--accent-green); }
+}
+
+// How it works
+.how-it-works {
+  h3 { font-size: 15px; font-weight: 600; margin-bottom: 16px; color: var(--text-primary); }
+}
+
+.steps {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.step {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  .step-icon {
+    width: 40px; height: 40px; border-radius: 50%; background: var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    i { font-size: 18px; color: var(--primary); }
+  }
+  span { font-size: 11px; color: var(--text-secondary); text-align: center; }
+}
+
+.step-arrow { font-size: 14px; color: var(--text-muted); }
+
+// Right - Nurses
+.nurses-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.nurse-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  transition: box-shadow 0.2s;
+  &:hover { box-shadow: var(--shadow-md); }
+}
+
+.nurse-avatar {
+  width: 44px; height: 44px; border-radius: 50%; background: var(--bg);
+  display: flex; align-items: center; justify-content: center;
+  i { font-size: 20px; color: var(--text-muted); }
+}
+
+.nurse-info {
+  flex: 1;
+  h4 { font-size: 15px; font-weight: 600; color: var(--text-primary); margin-bottom: 4px; }
+  .nurse-meta {
+    display: flex; align-items: center; gap: 12px; font-size: 12.5px; color: var(--text-secondary);
+    .rating { display: flex; align-items: center; gap: 3px; .ti-star-filled { color: #f59e0b; font-size: 13px; } }
+    .distance { display: flex; align-items: center; gap: 3px; .ti-map-pin { color: #ef4444; font-size: 13px; } }
+    .status { color: var(--accent-green); font-weight: 500; }
+  }
+}
+
+.book-btn {
+  padding: 8px 18px;
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+  &:hover { background: var(--primary-hover); }
+}
+
+// Modal
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 1000;
+  display: flex; align-items: center; justify-content: center; padding: 24px;
+}
+
+.modal-card {
+  background: #fff; border-radius: 16px; width: 100%; max-width: 460px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.2); overflow: hidden;
+}
+
+.modal-header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 18px 24px; border-bottom: 1px solid var(--border);
+  h3 { font-size: 17px; font-weight: 600; }
+  .close-btn { background: none; border: none; font-size: 20px; color: var(--text-muted); cursor: pointer; }
+}
+
+.modal-body {
+  padding: 24px;
+  .modal-subtitle { font-size: 14px; color: var(--text-secondary); margin-bottom: 18px; }
+}
+
+.form-group { margin-bottom: 14px; }
+.form-label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px; color: var(--text-primary); }
+.form-input { width: 100%; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; font-size: 13.5px; font-family: inherit;
+  &:focus { outline: none; border-color: var(--primary); }
+}
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+.btn-confirm {
+  width: 100%; padding: 12px; background: var(--primary); color: #fff;
+  border: none; border-radius: 8px; font-size: 14px; font-weight: 600;
+  cursor: pointer; margin-top: 8px; transition: background 0.2s;
+  &:hover:not(:disabled) { background: var(--primary-hover); }
+  &:disabled { opacity: 0.7; cursor: not-allowed; }
+}
+
+.success-body {
+  text-align: center; padding: 40px 24px;
+  .success-icon { font-size: 56px; color: var(--accent-green); margin-bottom: 12px; }
+  h3 { font-size: 18px; margin-bottom: 8px; }
+  p { font-size: 14px; color: var(--text-secondary); margin-bottom: 20px; }
+}
+
+.empty-text { color: var(--text-muted); font-size: 14px; padding: 20px 0; }
+
+@media (max-width: 768px) {
+  .booking-grid { grid-template-columns: 1fr; }
+  .services-grid { grid-template-columns: 1fr; }
+  .steps { flex-wrap: wrap; justify-content: center; }
+}

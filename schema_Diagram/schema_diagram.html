@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pharmacy Aggregator - Database Schema Diagram</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #1a1a2e;
+            font-family: 'Segoe UI', sans-serif;
+            color: #eee;
+        }
+        h1 {
+            text-align: center;
+            color: #00d4ff;
+            margin-bottom: 5px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #888;
+            margin-bottom: 20px;
+        }
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+        .legend-line {
+            width: 40px;
+            height: 3px;
+        }
+        .one-to-one { background: #ff6b6b; }
+        .one-to-many { background: #4ecdc4; }
+        .mermaid {
+            display: flex;
+            justify-content: center;
+            overflow: auto;
+            background: #16213e;
+            border-radius: 10px;
+            padding: 20px;
+        }
+        .mermaid svg {
+            max-width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <h1>📊 Pharmacy Aggregator - Database Schema</h1>
+    <p class="subtitle">MySQL ER Diagram | 20 Tables | PK & FK Relationships</p>
+    <div class="legend">
+        <div class="legend-item"><div class="legend-line one-to-one"></div> One-to-One (1:1)</div>
+        <div class="legend-item"><div class="legend-line one-to-many"></div> One-to-Many (1:N)</div>
+        <div class="legend-item"><span>🔑 PK = Primary Key</span></div>
+        <div class="legend-item"><span>🔗 FK = Foreign Key</span></div>
+    </div>
+    <div class="mermaid">
+erDiagram
+
+    roles {
+        INT role_id PK
+        VARCHAR role_name
+        TIMESTAMP created_at
+    }
+
+    users {
+        INT user_id PK
+        INT role_id FK
+        VARCHAR username
+        VARCHAR email
+        VARCHAR password_hash
+        VARCHAR phone
+        ENUM status
+        BOOLEAN is_active
+        TIMESTAMP last_login
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+    }
+
+    user_addresses {
+        INT address_id PK
+        INT user_id FK
+        VARCHAR address_line
+        VARCHAR city
+        VARCHAR state
+        VARCHAR pincode
+        DECIMAL latitude
+        DECIMAL longitude
+        BOOLEAN is_default
+    }
+
+    password_resets {
+        INT reset_id PK
+        INT user_id FK
+        VARCHAR otp_code
+        DATETIME expires_at
+        BOOLEAN is_used
+        TIMESTAMP created_at
+    }
+
+    user_sessions {
+        INT session_id PK
+        INT user_id FK
+        VARCHAR session_token
+        DATETIME expires_at
+        TIMESTAMP created_at
+    }
+
+    account_deactivations {
+        INT deactivation_id PK
+        INT user_id FK
+        VARCHAR reason
+        TIMESTAMP deactivated_at
+        TIMESTAMP reactivated_at
+    }
+
+    pharmacies {
+        INT pharmacy_id PK
+        INT owner_id FK
+        VARCHAR pharmacy_name
+        VARCHAR license_number
+        VARCHAR address
+        VARCHAR city
+        VARCHAR state
+        VARCHAR pincode
+        VARCHAR phone
+        DECIMAL latitude
+        DECIMAL longitude
+        ENUM approval_status
+        TIMESTAMP approved_at
+        INT approved_by FK
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+    }
+
+    medicine_categories {
+        INT category_id PK
+        VARCHAR category_name
+        VARCHAR description
+    }
+
+    medicines {
+        INT medicine_id PK
+        INT pharmacy_id FK
+        INT category_id FK
+        VARCHAR medicine_name
+        VARCHAR manufacturer
+        DECIMAL price
+        INT stock_quantity
+        DATE expiry_date
+        VARCHAR description
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+    }
+
+    inventory_logs {
+        INT log_id PK
+        INT medicine_id FK
+        INT pharmacy_id FK
+        ENUM action_type
+        INT quantity_change
+        INT stock_after
+        TIMESTAMP created_at
+    }
+
+    nurses {
+        INT nurse_id PK
+        INT user_id FK
+        VARCHAR full_name
+        VARCHAR qualification
+        VARCHAR license_number
+        VARCHAR specialization
+        ENUM availability_status
+        ENUM approval_status
+        INT approved_by FK
+        TIMESTAMP approved_at
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+    }
+
+    nurse_services {
+        INT service_id PK
+        VARCHAR service_name
+        VARCHAR description
+        DECIMAL base_price
+    }
+
+    nurse_requests {
+        INT request_id PK
+        INT patient_id FK
+        INT nurse_id FK
+        INT service_id FK
+        VARCHAR address
+        TEXT health_issue
+        DATE request_date
+        VARCHAR preferred_time
+        ENUM request_status
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+    }
+
+    prescription_searches {
+        INT search_id PK
+        INT user_id FK
+        DECIMAL user_latitude
+        DECIMAL user_longitude
+        DECIMAL max_distance_km
+        TIMESTAMP searched_at
+    }
+
+    prescription_search_items {
+        INT item_id PK
+        INT search_id FK
+        VARCHAR medicine_name
+    }
+
+    prescription_search_results {
+        INT result_id PK
+        INT search_id FK
+        INT pharmacy_id FK
+        DECIMAL total_price
+        DECIMAL distance_km
+        BOOLEAN has_all_medicines
+    }
+
+    pharmacy_reviews {
+        INT review_id PK
+        INT user_id FK
+        INT pharmacy_id FK
+        INT rating
+        TEXT review_text
+        TIMESTAMP created_at
+    }
+
+    nurse_reviews {
+        INT review_id PK
+        INT user_id FK
+        INT nurse_id FK
+        INT request_id FK
+        INT rating
+        TEXT review_text
+        TIMESTAMP created_at
+    }
+
+    notifications {
+        INT notification_id PK
+        INT user_id FK
+        VARCHAR title
+        TEXT message
+        ENUM notification_type
+        BOOLEAN is_read
+        TIMESTAMP created_at
+    }
+
+    support_tickets {
+        INT ticket_id PK
+        INT user_id FK
+        VARCHAR subject
+        TEXT description
+        ENUM ticket_status
+        TIMESTAMP created_at
+        TIMESTAMP resolved_at
+    }
+
+    support_responses {
+        INT response_id PK
+        INT ticket_id FK
+        INT responder_id FK
+        TEXT response_text
+        TIMESTAMP created_at
+    }
+
+    admin_activity_logs {
+        INT log_id PK
+        INT admin_id FK
+        VARCHAR action
+        VARCHAR entity_type
+        INT entity_id
+        TEXT details
+        TIMESTAMP created_at
+    }
+
+    %% === ONE-TO-MANY (1:N) RELATIONSHIPS ===
+    roles ||--o{ users : "1:N has"
+    users ||--o{ user_addresses : "1:N has"
+    users ||--o{ password_resets : "1:N requests"
+    users ||--o{ user_sessions : "1:N has"
+    users ||--o{ account_deactivations : "1:N has"
+    users ||--o{ pharmacies : "1:N owns"
+    users ||--o{ prescription_searches : "1:N performs"
+    users ||--o{ pharmacy_reviews : "1:N writes"
+    users ||--o{ nurse_reviews : "1:N writes"
+    users ||--o{ notifications : "1:N receives"
+    users ||--o{ support_tickets : "1:N submits"
+    users ||--o{ support_responses : "1:N responds"
+    users ||--o{ admin_activity_logs : "1:N performs"
+    users ||--o{ nurse_requests : "1:N requests"
+
+    pharmacies ||--o{ medicines : "1:N stocks"
+    pharmacies ||--o{ inventory_logs : "1:N logs"
+    pharmacies ||--o{ pharmacy_reviews : "1:N receives"
+    pharmacies ||--o{ prescription_search_results : "1:N matched"
+
+    medicine_categories ||--o{ medicines : "1:N categorizes"
+    medicines ||--o{ inventory_logs : "1:N tracks"
+
+    nurses ||--o{ nurse_requests : "1:N assigned"
+    nurses ||--o{ nurse_reviews : "1:N receives"
+    nurse_services ||--o{ nurse_requests : "1:N type"
+
+    prescription_searches ||--o{ prescription_search_items : "1:N contains"
+    prescription_searches ||--o{ prescription_search_results : "1:N returns"
+
+    support_tickets ||--o{ support_responses : "1:N has"
+    nurse_requests ||--o{ nurse_reviews : "1:N reviewed"
+
+    %% === ONE-TO-ONE (1:1) RELATIONSHIPS ===
+    users ||--|| nurses : "1:1 is"
+
+    </div>
+
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'dark',
+            er: {
+                diagramPadding: 20,
+                layoutDirection: 'TB',
+                minEntityWidth: 100,
+                minEntityHeight: 75,
+                entityPadding: 15,
+                useMaxWidth: false
+            }
+        });
+    </script>
+</body>
+</html>

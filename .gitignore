@@ -1,0 +1,21 @@
+# Node modules
+node_modules/
+dist/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Angular cache
+.angular/
+
+# Zip files
+*.zip
+
+# Environment files
+.env

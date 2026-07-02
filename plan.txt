@@ -1,0 +1,1296 @@
+================================================================================
+  MEDISYNC ANGULAR FRONTEND DEVELOPMENT PLAN
+  Synchronized with Spring Boot Backend API (medisync-api)
+  Created: 01-July-2026
+================================================================================
+
+STATUS LEGEND:
+  [x] = Completed
+  [ ] = Pending
+  [!] = Requires Backend Change (clarified below)
+
+================================================================================
+SECTION 1: BACKEND API CHANGES NEEDED (Before Frontend Can Fully Work)
+================================================================================
+
+These are gaps between your UI designs and current backend API.
+MUST be resolved for full frontend-backend sync.
+
+[!] CHANGE 1: Add MRP field to medicines table & entity
+    WHY: Medicine Search UI shows "MRP ₹30" with strikethrough + "17% OFF"
+         but API only returns "price" field. No MRP exists.
+    BACKEND FIX:
+      - Add column: ALTER TABLE medicines ADD COLUMN mrp NUMERIC(10,2);
+      - Update Medicine.java entity: add mrp field
+      - Update MedicineRequest DTO: add mrp field
+      - Frontend calculates discount: discount = ((mrp - price) / mrp) * 100
+
+[!] CHANGE 2: Add "Mark All Notifications as Read" endpoint
+    WHY: Notification panel shows "Mark all as read" button
+         but API only has PUT /api/notifications/{id}/read (single)
+    BACKEND FIX:
+      - Add endpoint: PUT /api/notifications/read-all
+      - In NotificationService: markAllAsRead(userEmail)
+      - Update all user's notifications where is_read = false
+
+[!] CHANGE 3: Add average rating to pharmacy/nurse responses
+    WHY: Medicine Search shows "4.5 (120)" ratings next to pharmacy name
+         Nurse Booking shows "4.8 (56)" next to nurse name
+         API returns raw reviews but no computed average
+    BACKEND FIX (Option A - Backend computes):
+      - Add endpoint: GET /api/reviews/pharmacy/{id}/average
+        Returns: { "averageRating": 4.5, "totalReviews": 120 }
+      - Add endpoint: GET /api/reviews/nurse/{id}/average
+        Returns: { "averageRating": 4.8, "totalReviews": 56 }
+    BACKEND FIX (Option B - Frontend computes from existing data):
+      - Frontend fetches GET /api/reviews/pharmacy/{id}
+      - Calculates average locally (less optimal for large datasets)
+    RECOMMENDED: Option A
+
+[!] CHANGE 4: Add Support Ticket API (Optional for MVP)
+    WHY: Help & Support page has FAQ + contact form
+         No support_tickets table exists in script.sql
+         No API endpoints exist for support
+    BACKEND FIX (if needed):
+      - Create support_tickets table
+      - POST /api/support/tickets (create ticket)
+      - GET /api/support/tickets/my (user's tickets)
+      - GET /api/admin/support/tickets (admin view all)
+      - PUT /api/admin/support/tickets/{id}/respond
+    ALTERNATIVE: Keep Help & Support as static FAQ page with
+                 email/phone contact info only (no backend needed)
+
+[!] CHANGE 5: Add Nurse location/distance support (Optional)
+    WHY: Nurse Booking shows "2.1 km away" next to each nurse
+         API GET /api/nurses/available returns nurses but no location data
+         nurses table has no latitude/longitude columns
+    BACKEND FIX:
+      - Add columns: ALTER TABLE nurses ADD COLUMN latitude NUMERIC(10,8);
+                     ALTER TABLE nurses ADD COLUMN longitude NUMERIC(11,8);
+      - Update NurseRegisterRequest DTO
+      - Add distance calculation in available nurses endpoint
+        (accept user lat/long as query params)
+    ALTERNATIVE: Remove distance display from Nurse Booking UI
+
+[!] CHANGE 6: SignUp unified flow
+    WHY: SignUp page has single form with role radio buttons (User/Pharmacy/Nurse)
+         But API has 3 SEPARATE registration endpoints:
+           - POST /api/auth/register (customer only)
+           - POST /api/pharmacies/register (pharmacy with extra fields)
+           - POST /api/nurses/register (nurse with extra fields)
+    FRONTEND SOLUTION (No backend change needed):
+      - Single SignUp page with role selection
+      - When role = "User" → show basic fields → call /api/auth/register
+      - When role = "Pharmacy" → show pharmacy fields → call /api/pharmacies/register
+      - When role = "Nurse" → show nurse fields → call /api/nurses/register
+      - This is a FRONTEND-ONLY solution using conditional form rendering
+
+DECISION NEEDED FROM YOU:
+  1. Do you want to implement Changes 1-3 in backend? (Recommended YES)
+  2. Change 4 (Support tickets) - static page OK or need full API?
+  3. Change 5 (Nurse distance) - add location to nurses or remove from UI?
+
+
+
+================================================================================
+SECTION 2: ANGULAR PROJECT SETUP
+================================================================================
+
+PHASE 1: Initialize Project
+----------------------------
+
+[ ] Step 1.1: Create Angular project
+    COMMAND: ng new medisync-frontend --routing --style=scss --standalone
+    OPTIONS: Angular 17+ with standalone components, SCSS styling
+
+[ ] Step 1.2: Install dependencies
+    COMMANDS:
+      npm install @angular/material @angular/cdk
+      npm install @fortawesome/fontawesome-free
+      npm install @tabler/icons-webfont
+      npm install ngx-toastr
+    NOTE: Match your existing HTML which uses Tabler Icons + DM Sans font
+
+[ ] Step 1.3: Configure global styles
+    FILE: src/styles.scss
+    - Import DM Sans from Google Fonts
+    - Import Tabler Icons CSS
+    - Define CSS variables matching your UI:
+        --primary: #1a73e8 (blue buttons/links)
+        --primary-dark: #0f172a (navy headings)
+        --accent-green: #16a34a (logo, nurse section)
+        --accent-orange: #d97706 (stars, warnings)
+        --bg: #f5f6fa (page background)
+        --surface: #ffffff (cards)
+        --border: #e8eaf0
+        --footer-bg: #1e3a8a (deep blue footer)
+        --text-primary: #0f172a
+        --text-secondary: #64748b
+        --text-muted: #94a3b8
+        --radius: 10px
+        --shadow: 0 1px 3px rgba(15,23,42,0.07)
+
+[ ] Step 1.4: Setup environment files
+    FILE: src/environments/environment.ts
+      export const environment = {
+        production: false,
+        apiUrl: 'http://localhost:8080/api'
+      };
+
+[ ] Step 1.5: Configure Angular Material theme (optional)
+    FILE: src/styles.scss - import custom theme or use default
+
+
+
+================================================================================
+SECTION 3: FOLDER STRUCTURE
+================================================================================
+
+src/app/
+│
+├── core/                           # Singleton services, guards, interceptors
+│   ├── interceptors/
+│   │   └── auth.interceptor.ts     # Adds X-User-Email header to requests
+│   ├── guards/
+│   │   ├── auth.guard.ts           # Checks if user is logged in
+│   │   └── role.guard.ts           # Checks user role (customer/pharmacy/nurse/admin)
+│   ├── services/
+│   │   ├── auth.service.ts         # Login, register, logout, token mgmt
+│   │   ├── user.service.ts         # Profile, deactivate, reactivate
+│   │   ├── address.service.ts      # CRUD addresses
+│   │   ├── pharmacy.service.ts     # Pharmacy registration, dashboard, list
+│   │   ├── medicine.service.ts     # CRUD medicines, stock, categories
+│   │   ├── search.service.ts       # Prescription search, medicine search
+│   │   ├── nurse.service.ts        # Nurse registration, availability, list
+│   │   ├── nurse-request.service.ts # Booking CRUD, status updates
+│   │   ├── review.service.ts       # Pharmacy & nurse reviews
+│   │   ├── admin.service.ts        # Approvals, users, dashboard, logs
+│   │   └── notification.service.ts # Get notifications, mark read
+│   └── models/
+│       ├── user.model.ts
+│       ├── pharmacy.model.ts
+│       ├── medicine.model.ts
+│       ├── nurse.model.ts
+│       ├── nurse-request.model.ts
+│       ├── review.model.ts
+│       ├── notification.model.ts
+│       └── api-response.model.ts
+│
+├── shared/                          # Reusable UI components
+│   ├── components/
+│   │   ├── public-navbar/           # Navbar for Home/Login/Signup/Contact
+│   │   ├── user-navbar/             # Navbar for logged-in user pages
+│   │   ├── admin-sidebar/           # Sidebar for admin/pharmacy panel
+│   │   ├── footer/                  # Public footer (gray with columns)
+│   │   ├── user-footer/             # Blue footer for user dashboard pages
+│   │   ├── notification-panel/      # Dropdown notification list
+│   │   ├── star-rating/             # Reusable 1-5 star display/input
+│   │   ├── loading-spinner/         # Loading state component
+│   │   └── confirm-dialog/          # Confirmation modal
+│   └── pipes/
+│       ├── time-ago.pipe.ts         # "1h ago", "2h ago" display
+│       └── truncate.pipe.ts
+│
+├── layouts/                         # Layout wrapper components
+│   ├── public-layout/               # PublicNavbar + <router-outlet> + Footer
+│   ├── user-layout/                 # UserNavbar + <router-outlet> + BlueFooter
+│   └── admin-layout/                # Sidebar + Topbar + <router-outlet>
+│
+├── features/                        # Feature modules (lazy-loaded)
+│   ├── public/                      # No auth required
+│   │   ├── home/
+│   │   ├── login/
+│   │   ├── signup/
+│   │   ├── contact/
+│   │   └── forgot-password/
+│   │
+│   ├── user/                        # Role: customer
+│   │   ├── dashboard/
+│   │   ├── medicine-search/
+│   │   ├── nurse-booking/
+│   │   ├── feedback-rating/
+│   │   ├── help-support/
+│   │   └── profile/
+│   │       ├── user-profile/
+│   │       ├── saved-addresses/
+│   │       ├── my-bookings/
+│   │       └── security/
+│   │
+│   ├── pharmacy/                    # Role: pharmacy
+│   │   ├── dashboard/
+│   │   ├── inventory/
+│   │   └── settings/
+│   │
+│   ├── nurse-panel/                 # Role: nurse
+│   │   ├── dashboard/
+│   │   ├── requests/
+│   │   └── availability/
+│   │
+│   └── admin/                       # Role: admin
+│       ├── dashboard/
+│       ├── pharmacy-approvals/
+│       ├── nurse-approvals/
+│       ├── user-management/
+│       ├── reports/
+│       └── activity-logs/
+│
+├── app.component.ts
+├── app.config.ts
+└── app.routes.ts
+
+
+
+================================================================================
+SECTION 4: PHASE 2 - CORE INFRASTRUCTURE (Build First)
+================================================================================
+
+[ ] Step 2.1: Create TypeScript Models
+    MAP TO API RESPONSES:
+
+    // user.model.ts
+    interface User {
+      userId: number;
+      username: string;
+      email: string;
+      phone?: string;
+      role: 'customer' | 'pharmacy' | 'nurse' | 'admin';
+      status: 'active' | 'inactive' | 'blocked';
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+    }
+
+    // pharmacy.model.ts
+    interface Pharmacy {
+      pharmacyId: number;
+      ownerName: string;
+      email: string;
+      pharmacyName: string;
+      licenseNumber: string;
+      address: string;
+      city: string;
+      state: string;
+      pincode: string;
+      phone: string;
+      latitude?: number;
+      longitude?: number;
+      approvalStatus: 'pending' | 'approved' | 'rejected';
+      createdAt: string;
+      updatedAt: string;
+    }
+
+    // medicine.model.ts
+    interface Medicine {
+      medicineId: number;
+      pharmacy: Pharmacy;
+      category: MedicineCategory;
+      medicineName: string;
+      manufacturer?: string;
+      price: number;
+      mrp?: number;          // [!] NEEDS BACKEND CHANGE 1
+      stockQuantity: number;
+      expiryDate: string;
+      description?: string;
+      createdAt: string;
+      updatedAt: string;
+    }
+
+    interface MedicineCategory {
+      categoryId: number;
+      categoryName: string;
+      description?: string;
+    }
+
+    // nurse.model.ts
+    interface Nurse {
+      nurseId: number;
+      fullName: string;
+      email: string;
+      phone: string;
+      qualification: string;
+      licenseNumber: string;
+      specialization: string;
+      availabilityStatus: 'online' | 'offline';
+      approvalStatus: 'pending' | 'approved' | 'rejected';
+      createdAt: string;
+      updatedAt: string;
+    }
+
+    interface NurseService {
+      serviceId: number;
+      serviceName: string;
+      description: string;
+      basePrice: number;
+    }
+
+    // nurse-request.model.ts
+    interface NurseRequest {
+      requestId: number;
+      patient: User;
+      nurse: Nurse;
+      service: NurseService;
+      address: string;
+      healthIssue?: string;
+      requestDate: string;
+      preferredTime?: string;
+      requestStatus: 'pending' | 'accepted' | 'in_progress' | 'completed' | 'cancelled';
+      createdAt: string;
+      updatedAt: string;
+    }
+
+    // notification.model.ts
+    interface Notification {
+      notificationId: number;
+      user: User;
+      type: string;
+      title: string;
+      message: string;
+      isRead: boolean;
+      createdAt: string;
+    }
+
+    // search.model.ts
+    interface PrescriptionSearchResult {
+      pharmacyId: number;
+      pharmacyName: string;
+      totalPrice: number;
+      distanceKm: number;
+      medicinesFound: number;
+      totalSearched: number;
+      hasAllMedicines: boolean;
+    }
+
+    // auth.model.ts
+    interface AuthResponse {
+      token: string;
+      role: string;
+    }
+
+    interface LoginRequest {
+      email: string;
+      password: string;
+    }
+
+[ ] Step 2.2: Create Auth Service
+    FILE: core/services/auth.service.ts
+    METHODS:
+      - login(email, password): calls POST /api/auth/login
+      - registerUser(data): calls POST /api/auth/register
+      - registerPharmacy(data): calls POST /api/pharmacies/register
+      - registerNurse(data): calls POST /api/nurses/register
+      - loginPharmacy(email, password): calls POST /api/pharmacies/login
+      - loginNurse(email, password): calls POST /api/nurses/login
+      - forgotPassword(email): calls POST /api/auth/forgot-password
+      - resetPassword(email, otp, newPassword): calls POST /api/auth/reset-password
+      - logout(): clears localStorage
+      - getCurrentUser(): returns stored user info
+      - getRole(): returns stored role
+      - isLoggedIn(): checks if token exists
+
+    STORAGE (localStorage):
+      - 'token' → JWT token string
+      - 'userEmail' → user's email (for X-User-Email header)
+      - 'userRole' → 'customer' | 'pharmacy' | 'nurse' | 'admin'
+      - 'userName' → display name
+
+[ ] Step 2.3: Create Auth Interceptor
+    FILE: core/interceptors/auth.interceptor.ts
+    LOGIC:
+      - Read userEmail from localStorage
+      - If exists, add header: X-User-Email: {email}
+      - Also add Authorization: Bearer {token} (for future JWT)
+
+[ ] Step 2.4: Create Auth Guard
+    FILE: core/guards/auth.guard.ts
+    LOGIC:
+      - Check if token exists in localStorage
+      - If not, redirect to /login
+      - Return true if authenticated
+
+[ ] Step 2.5: Create Role Guard
+    FILE: core/guards/role.guard.ts
+    LOGIC:
+      - Read expected role from route.data['role']
+      - Compare with stored userRole
+      - If mismatch, redirect to appropriate dashboard
+      - customer → /user/dashboard
+      - pharmacy → /pharmacy/dashboard
+      - nurse → /nurse/dashboard
+      - admin → /admin/dashboard
+
+[ ] Step 2.6: Setup Routing (app.routes.ts)
+    STRUCTURE:
+      '' → PublicLayout → Home, Login, Signup, Contact, ForgotPassword
+      'user' → UserLayout (AuthGuard + RoleGuard:customer)
+      'pharmacy' → AdminLayout (AuthGuard + RoleGuard:pharmacy)
+      'nurse' → AdminLayout (AuthGuard + RoleGuard:nurse)
+      'admin' → AdminLayout (AuthGuard + RoleGuard:admin)
+
+[ ] Step 2.7: Create all Angular services
+    Each service wraps HttpClient calls to the corresponding API module:
+      - user.service.ts → /api/users/*
+      - address.service.ts → /api/addresses/*
+      - pharmacy.service.ts → /api/pharmacies/*
+      - medicine.service.ts → /api/medicines/*
+      - search.service.ts → /api/search/*
+      - nurse.service.ts → /api/nurses/*
+      - nurse-request.service.ts → /api/nurse-requests/*
+      - review.service.ts → /api/reviews/*
+      - admin.service.ts → /api/admin/*
+      - notification.service.ts → /api/notifications/*
+
+
+
+================================================================================
+SECTION 5: PHASE 3 - SHARED COMPONENTS & LAYOUTS
+================================================================================
+
+[ ] Step 3.1: Public Navbar Component
+    FILE: shared/components/public-navbar/
+    DESIGN (from home.jpeg):
+      - Left: MediSync logo (green leaf icon + "MediSync" text)
+      - Center: Home | About Us | Services | Contact Us
+      - Right: "Log In" (outline) + "Sign Up" (filled blue) buttons
+    BEHAVIOR:
+      - Sticky top
+      - Active page link underlined
+      - Mobile: hamburger menu
+
+[ ] Step 3.2: User Navbar Component
+    FILE: shared/components/user-navbar/
+    DESIGN (from Dashboard1.jpeg):
+      - Left: MediSync logo
+      - Center: Dashboard | Medicine Search | Nurse Booking | Feedback/Rating | Help & Support
+      - Right: Wishlist heart icon + Notification bell (with red badge count) + Profile avatar
+    BEHAVIOR:
+      - Active page has blue underline
+      - Click bell → opens NotificationPanel dropdown
+      - Click avatar → dropdown with "Profile", "Logout"
+    API CALLS:
+      - On init: GET /api/notifications → count unread for badge number
+
+[ ] Step 3.3: Admin Sidebar Component
+    FILE: shared/components/admin-sidebar/
+    DESIGN (from pharmarcy/dashboard.html):
+      - Dark navy background (#0f172a)
+      - Top: Logo + "Medisync" + "Admin Panel" tag
+      - Nav items with Tabler icons:
+        FOR ADMIN: Dashboard, Pharmacy Management, Nurse Management,
+                   User Management, Inventory, Reports, Settings
+        FOR PHARMACY: Dashboard, Inventory, Settings
+        FOR NURSE: Dashboard, Requests, Availability
+      - Bottom: User avatar + name + role, Logout button
+    BEHAVIOR:
+      - Highlight active nav item
+      - Collapsible on mobile
+      - Nav items change based on role (input property)
+
+[ ] Step 3.4: Public Footer Component
+    FILE: shared/components/footer/
+    DESIGN (from homeFooter.jpeg):
+      - Light gray background
+      - 5 columns: MediSync info, Company links, Services links,
+                   Support links, Contact Us info + Follow Us social icons
+      - Bottom: "© 2026 MediSync. All rights reserved."
+
+[ ] Step 3.5: User Footer Component (Blue)
+    FILE: shared/components/user-footer/
+    DESIGN (from Dashboard3.jpeg):
+      - Deep blue background (#1e3a8a)
+      - 3 sections: MediSync description, Quick Links, Contact
+      - White text
+      - Bottom: "© 2026 MediSync. All Rights Reserved."
+
+[ ] Step 3.6: Notification Panel Component
+    FILE: shared/components/notification-panel/
+    DESIGN (from Notification.jpeg):
+      - Dropdown panel (absolute positioned)
+      - Header: "Notifications" + "Mark all as read" link (blue)
+      - List of notifications with:
+        - Icon (green checkmark for bookings, purple card for payments)
+        - Title (bold)
+        - Message text
+        - Time ago ("1h ago")
+        - Blue dot for unread
+      - Footer: "View all notifications" link
+    API CALLS:
+      - GET /api/notifications
+      - PUT /api/notifications/{id}/read (on click)
+      - PUT /api/notifications/read-all (on "Mark all as read")  [!] NEEDS CHANGE 2
+
+[ ] Step 3.7: Star Rating Component
+    FILE: shared/components/star-rating/
+    PROPS:
+      - @Input() rating: number (display mode)
+      - @Input() editable: boolean (for review forms)
+      - @Output() ratingChange: EventEmitter<number>
+    DESIGN: 5 stars, filled/empty/half based on value
+
+[ ] Step 3.8: Create Layout Components
+    FILE: layouts/public-layout/
+      TEMPLATE: PublicNavbar + <router-outlet> + Footer
+
+    FILE: layouts/user-layout/
+      TEMPLATE: UserNavbar + <router-outlet> + UserFooter
+
+    FILE: layouts/admin-layout/
+      TEMPLATE: AdminSidebar + TopBar + <router-outlet>
+      NOTE: TopBar has date, search, notification bell, profile chip
+
+
+
+================================================================================
+SECTION 6: PHASE 4 - PUBLIC PAGES (No Auth)
+================================================================================
+
+[ ] Step 4.1: Home Page
+    FILE: features/public/home/
+    DESIGN (from home.jpeg + homeFooter.jpeg):
+      HERO SECTION:
+        - Badge: "Better Health, Better Life"
+        - Heading: "Your Health, Our Priority"
+        - Subtitle text
+        - 3 feature icons: Find Medicines, Manage Inventory, Nurse Assistance
+        - "Explore Services →" button (blue rounded)
+        - Right: Healthcare illustration image
+      STATS BAR:
+        - 10K+ Happy Customers | 2K+ Partner Pharmacies | 20K+ Medicines |
+          200+ Verified Nurses | 24/7 Support
+      FOOTER: Public footer component
+    API CALLS: None (static page)
+    ROUTE: /
+
+[ ] Step 4.2: Login Page
+    FILE: features/public/login/
+    DESIGN (from logIn.jpeg):
+      LEFT SIDE:
+        - "Welcome to MediSync"
+        - "Your trusted platform for medicine availability and nurse assistance."
+        - Feature list: Find Medicines, Nurse Assistance
+      RIGHT SIDE (Card):
+        - MediSync logo
+        - "Welcome Back" heading
+        - "Please login to your account"
+        - Email input (with mail icon)
+        - Password input (with lock icon)
+        - "Forgot Password?" link (right aligned, blue)
+        - "Login" button (full width, blue)
+        - Divider "or"
+        - "Don't have an account? Sign Up" link
+    API CALLS:
+      - On submit: POST /api/auth/login
+      - On success: store token + role + email in localStorage
+      - ROUTING AFTER LOGIN:
+          role === 'customer' → /user/dashboard
+          role === 'pharmacy' → /pharmacy/dashboard
+          role === 'nurse' → /nurse/dashboard
+          role === 'admin' → /admin/dashboard
+    VALIDATION:
+      - Email: required, valid format
+      - Password: required
+      - Show error toast on invalid credentials
+
+[ ] Step 4.3: SignUp Page
+    FILE: features/public/signup/
+    DESIGN (from signUp.jpeg):
+      LEFT SIDE:
+        - "Welcome to MediSync"
+        - Feature list: Find Medicines, Nurse Assistant, Real-time Inventory, Secure & Reliable
+      RIGHT SIDE (Card):
+        - MediSync logo
+        - "Create Your Account"
+        - "Register to access MediSync services."
+        - Full Name input
+        - Email ID + Phone Number (side by side)
+        - "Choose Your Role" radio: ○ User  ○ Pharmacy  ○ Nurse
+        - Password + Confirm Password
+        - Checkbox: "I agree to the Terms of use and privacy policy"
+        - "Sign Up" button (full width, blue)
+        - "Already have an account? Log In"
+
+    CONDITIONAL FIELDS (based on role selection):
+      WHEN role = "User":
+        - Fields: Full Name (→ username), Email, Phone, Password
+        - API: POST /api/auth/register
+          Body: { username, email, password, phone }
+
+      WHEN role = "Pharmacy":
+        - ADDITIONAL fields shown:
+          - Pharmacy Name, License Number, Address, City, State, Pincode
+          - Latitude, Longitude (optional, can use browser geolocation)
+        - API: POST /api/pharmacies/register
+          Body: { ownerName, email, password, pharmacyName, licenseNumber,
+                  address, city, state, pincode, phone, latitude, longitude }
+
+      WHEN role = "Nurse":
+        - ADDITIONAL fields shown:
+          - Qualification, License Number, Specialization
+        - API: POST /api/nurses/register
+          Body: { fullName, email, password, phone, qualification,
+                  licenseNumber, specialization }
+
+    VALIDATION:
+      - All required fields must be filled
+      - Email format validation
+      - Password must match Confirm Password
+      - Password strength (uppercase + lowercase + number + special char per US-001)
+      - Terms checkbox must be checked
+
+    POST-REGISTRATION:
+      - User → auto login → redirect to /user/dashboard
+      - Pharmacy → show "Registration submitted for admin approval" message → /login
+      - Nurse → show "Registration submitted for admin approval" message → /login
+
+[ ] Step 4.4: Contact Us Page
+    FILE: features/public/contact/
+    DESIGN (from ContactUs.jpeg):
+      LEFT SIDE:
+        - Badge: "Contact MediSync"
+        - Heading: "Get In Touch"
+        - Description text
+        - Email: support@medisync.com
+        - Phone: +91 12345 67890
+      RIGHT SIDE (Card):
+        - "Send Message" heading
+        - Full Name input
+        - Phone Number input
+        - Subject input
+        - Message textarea
+        - "Send Message" button (full width, blue)
+    API CALLS:
+      - If support API exists: POST /api/support/tickets
+      - If no API: just show success toast (frontend only) or mailto: link
+    NOTE: [!] Depends on CHANGE 4 decision
+
+[ ] Step 4.5: Forgot Password Page
+    FILE: features/public/forgot-password/
+    DESIGN: Simple centered card (similar to login style)
+      STEP 1: Enter email → "Send OTP" button
+        API: POST /api/auth/forgot-password
+      STEP 2: Enter OTP + New Password + Confirm Password → "Reset Password" button
+        API: POST /api/auth/reset-password
+      STEP 3: Success message → "Back to Login" link
+    VALIDATION:
+      - Email required + valid format
+      - OTP required (6 digits)
+      - New password strength rules
+      - Confirm password must match
+
+
+
+================================================================================
+SECTION 7: PHASE 5 - USER/CUSTOMER PAGES (Auth Required, Role: customer)
+================================================================================
+
+[ ] Step 5.1: User Dashboard
+    FILE: features/user/dashboard/
+    DESIGN (from Dashboard1.jpeg + Dashboard2.jpeg):
+      HERO SECTION:
+        - "Welcome, {Username}!" (username in blue/green color)
+        - "Your One-Stop Healthcare Solution."
+        - Search bar: "Search medicine (e.g., Paracetamol 650mg)" + blue "Search" button
+        - Right: Healthcare illustration
+      QUICK ACTIONS (4 cards with colored bottom borders):
+        - Search Medicine (blue icon, blue border) → navigates to /user/medicine-search
+        - Nurse Booking (green icon, green border) → navigates to /user/nurse-booking
+        - Feedback/Rating (orange icon, orange border) → navigates to /user/feedback
+        - Help & Support (blue icon, blue border) → navigates to /user/support
+    API CALLS:
+      - GET /api/users/me → get username for welcome message
+      - Search bar submit → navigate to /user/medicine-search?query={input}
+    ROUTE: /user/dashboard
+
+[ ] Step 5.2: Medicine Search Page
+    FILE: features/user/medicine-search/
+    DESIGN (from medicineSearch.jpeg):
+      TOP BAR:
+        - Search input: "Search medicine" + red "Search" button
+        - Location badge: "Kolkata, WB" with pin icon + filter dropdown
+      LEFT SIDEBAR - Filters:
+        - Distance: dropdown (Select Distance) - 2km, 5km, 10km, 20km
+        - Price Range: Min/Max inputs
+        - Sort By: dropdown (Recommended, Price Low-High, Distance, Rating)
+        - "Clear Filters" button
+      MAIN CONTENT:
+        - "Recent Searches" section (localStorage based)
+        - "Search Results (X pharmacies found)" heading
+        - Result cards:
+          - Pharmacy icon (pill capsule)
+          - Pharmacy Name + Rating stars "4.5 (120)"
+          - Medicine name found
+          - Distance: "1.2 km away"
+          - Stock status: "• In Stock" (green)
+          - Price: "₹25" + "MRP ₹30" strikethrough + "17% OFF"
+          - "Wishlist" button (heart icon) [!] No API - use localStorage
+          - "View Details >" link → pharmacy detail or expand
+    API CALLS:
+      - GET /api/search/medicines?name={query}
+        Returns medicines with pharmacy info
+      - POST /api/search/prescription (for multi-medicine search)
+        Body: { medicineNames: [...], latitude, longitude, maxDistanceKm }
+      - GET /api/reviews/pharmacy/{id} → calculate average rating [!] or CHANGE 3
+    FRONTEND LOGIC:
+      - Calculate discount: ((mrp - price) / mrp * 100).toFixed(0) + "% OFF"
+      - If no mrp field (backend not updated): skip discount display
+      - Distance: use browser geolocation + API distance from search results
+      - Wishlist: save to localStorage array (no backend API)
+      - Recent searches: save to localStorage
+
+[ ] Step 5.3: Nurse Booking Page
+    FILE: features/user/nurse-booking/
+    DESIGN (from NurseBooking.jpeg):
+      LEFT SECTION - Select Service:
+        - 3 service cards (from API):
+          - Injection Assistance (syringe icon)
+          - IV Drip Assistance / Wound Dressing (drop icon)
+          - Basic Home Care (house icon)
+        - "How it works?" section:
+          1. Select Service → 2. Choose Nurse → 3. Confirm Booking → 4. Nurse Arrives
+      RIGHT SECTION - Available Nurses Near You:
+        - Nurse cards:
+          - Avatar circle
+          - Name: "Priya Sharma"
+          - Rating: "★ 4.8 (56)"
+          - Distance: "2.1 km away" [!] NEEDS CHANGE 5 or hardcode/remove
+          - Status: "• Available" (green)
+          - "Book Now" button (blue)
+    API CALLS:
+      - GET /api/nurses/services → load 3 service types
+      - GET /api/nurses/available → load available nurses
+      - GET /api/reviews/nurse/{id} → calculate avg rating per nurse
+      - On "Book Now" click → Open booking modal:
+          - Select service (pre-selected if chosen)
+          - Enter address
+          - Enter health issue
+          - Select date + preferred time
+          - Confirm → POST /api/nurse-requests
+            Body: { nurseId, serviceId, address, healthIssue, requestDate, preferredTime }
+      - On success: show toast "Booking request sent!" + redirect to My Bookings
+
+[ ] Step 5.4: Feedback / Rating Page
+    FILE: features/user/feedback-rating/
+    DESIGN (from Feedback.jpeg):
+      LEFT SIDEBAR - Select Type:
+        - "Rate Us" card (selected, blue border) - rate MediSync platform
+        - "Rate Pharmacy" card - rate a visited pharmacy
+        - "Rate Nurse" card - rate a booked nurse
+      CENTER - Rate Us / Rate Pharmacy / Rate Nurse form:
+        - Entity name + icon
+        - "Your Rating" → 5 clickable stars
+        - "Your Feedback (Optional)" → textarea
+        - "Submit Review" button (full width, blue)
+      RIGHT SIDEBAR - Recent Reviews:
+        - Review cards: user name, stars, comment text
+        - "View All Reviews >" link
+    API CALLS:
+      RATE PHARMACY:
+        - GET /api/pharmacies → list to select which pharmacy
+        - POST /api/reviews/pharmacy { pharmacyId, rating, reviewText }
+      RATE NURSE:
+        - GET /api/nurse-requests/my → list completed requests to review
+        - POST /api/reviews/nurse { nurseId, requestId, rating, reviewText }
+      RECENT REVIEWS:
+        - GET /api/reviews/pharmacy/{id} or GET /api/reviews/nurse/{id}
+    NOTE: "Rate Us" (platform rating) has no API - can store locally or skip
+
+[ ] Step 5.5: Help & Support Page
+    FILE: features/user/help-support/
+    DESIGN (from Help&Support.jpeg):
+      LEFT SIDEBAR - "How can we help you?":
+        - FAQs (question icon, green)
+        - Medicines & Prescriptions (pill icon, blue)
+        - Nurse Booking (person icon, blue)
+        - Account & Profile (person icon, orange)
+      CENTER:
+        - "Still need help?" heading
+        - "We are here for you. Reach out to our support team."
+        - Call Support: +91 xxxxx xxxxx + "Call Now" button
+        - Email Us: support@medisync.com + "Send Email" button
+        - "Faq Support" section with expandable questions:
+          - "How can I search medicines?"
+          - "Can I upload prescription?"
+    API CALLS: None (static FAQ page)
+    NOTE: If CHANGE 4 is implemented, add ticket submission form here
+
+[ ] Step 5.6: User Profile Page
+    FILE: features/user/profile/
+    DESIGN (from UserProfile.jpeg):
+      LEFT SIDEBAR:
+        - Profile picture (avatar circle with camera edit icon)
+        - Username display
+        - Email display
+        - Phone display
+        - Navigation tabs:
+          - User Profile (active, blue)
+          - Saved Address (pin icon)
+          - My Bookings (calendar icon)
+          - Security (shield icon)
+      MAIN CONTENT (changes based on active tab):
+        TAB: User Profile
+          - "User Profile" heading (blue)
+          - Full Name (editable input)
+          - Email (readonly)
+          - Phone Number (editable)
+          - Address (display default address)
+          - "Edit Profile" button (full width, blue)
+          API: GET /api/users/me → display
+               PUT /api/users/profile { username, phone } → update
+
+        TAB: Saved Address
+          - List of saved addresses
+          - "Add New Address" button
+          - Each address: Edit/Delete/Set Default
+          API: GET /api/addresses
+               POST /api/addresses
+               PUT /api/addresses/{id}
+               DELETE /api/addresses/{id}
+
+        TAB: My Bookings
+          - List of nurse requests with status badges
+          - Status: Pending (yellow), Accepted (blue), Completed (green), Cancelled (red)
+          API: GET /api/nurse-requests/my
+
+        TAB: Security
+          - Change Password section
+          - Deactivate Account button (with confirmation dialog)
+          API: POST /api/auth/forgot-password + POST /api/auth/reset-password (for change)
+               POST /api/users/deactivate
+
+
+
+================================================================================
+SECTION 8: PHASE 6 - PHARMACY OWNER PANEL (Auth Required, Role: pharmacy)
+================================================================================
+
+Layout: AdminLayout (dark sidebar + topbar + content area)
+Sidebar nav items: Dashboard, Inventory, Settings
+
+[ ] Step 6.1: Pharmacy Dashboard
+    FILE: features/pharmacy/dashboard/
+    DESIGN (from pharmarcy/dashboard.html):
+      TOPBAR:
+        - Left: Date display
+        - Right: Search icon, notification bell (with dot), admin chip
+      WELCOME ROW:
+        - "Welcome back, {ownerName}" heading
+        - Today's date badge
+      METRIC CARDS (4 column grid):
+        - Total Medicines (cyan icon)
+        - Total Stock (green icon)
+        - Low Stock Alerts (amber icon)
+        - Expiring Soon (pink icon)
+      BOTTOM ROW:
+        - Recent Activity panel
+        - Quick Actions panel
+    API CALLS:
+      - GET /api/pharmacies/me/dashboard → pharmacy info + medicineCount
+      - GET /api/medicines?pharmacyId={id} → calculate stock metrics:
+          - totalMedicines: array.length
+          - totalStock: sum of stockQuantity
+          - lowStock: filter where stockQuantity < 10
+          - expiringSoon: filter where expiryDate within 30 days
+
+[ ] Step 6.2: Inventory Management
+    FILE: features/pharmacy/inventory/
+    DESIGN (from pharmarcy/Inventory.html):
+      TOP SECTION:
+        - "Inventory" heading + "Add Medicine" button (blue)
+        - Search/filter bar
+      TABLE:
+        - Columns: Medicine Name, Category, Manufacturer, Price, Stock, Expiry, Actions
+        - Actions: Edit (pencil), Delete (trash), Stock +/- buttons
+      ADD/EDIT MODAL:
+        - Medicine Name, Category (dropdown), Manufacturer
+        - Price, Stock Quantity, Expiry Date, Description
+      STOCK UPDATE MODAL:
+        - Current stock display
+        - Quantity input + Add/Remove radio
+    API CALLS:
+      - GET /api/medicines?pharmacyId={id} → list all medicines
+      - GET /api/medicines/categories → populate category dropdown
+      - POST /api/medicines → add new medicine
+        Body: { pharmacyId, categoryId, medicineName, manufacturer, price,
+                stockQuantity, expiryDate, description }
+      - PUT /api/medicines/{id} → update medicine
+      - DELETE /api/medicines/{id} → delete medicine
+      - PUT /api/medicines/{id}/stock → update stock
+        Body: { quantity, action: "add"|"remove" }
+
+[ ] Step 6.3: Pharmacy Settings
+    FILE: features/pharmacy/settings/
+    DESIGN (from pharmarcy/Settings.html):
+      SECTIONS:
+        - Pharmacy Profile (name, address, phone, license)
+        - Account Settings (email display, change password)
+        - Notification Preferences
+    API CALLS:
+      - GET /api/pharmacies/{id} → load current data
+      - PUT /api/pharmacies/{id} → update pharmacy details
+        Body: { ownerName, pharmacyName, address, city, state, pincode, phone }
+
+
+
+================================================================================
+SECTION 9: PHASE 7 - NURSE PANEL (Auth Required, Role: nurse)
+================================================================================
+
+Layout: AdminLayout (same sidebar pattern)
+Sidebar nav items: Dashboard, My Requests, Availability
+
+[ ] Step 7.1: Nurse Dashboard
+    FILE: features/nurse-panel/dashboard/
+    CONTENT:
+      - Welcome message with nurse name
+      - Status toggle: Online/Offline (big switch)
+      - Stats cards: Total Requests, Pending, Completed, Rating
+      - Recent requests list
+    API CALLS:
+      - GET /api/nurses/{id} → nurse profile info
+      - GET /api/nurse-requests/nurse → all assigned requests
+      - GET /api/reviews/nurse/{id} → calculate average rating
+
+[ ] Step 7.2: Nurse Requests Management
+    FILE: features/nurse-panel/requests/
+    CONTENT:
+      - Tab filters: All | Pending | Accepted | Completed | Cancelled
+      - Request cards with patient info, service, date, address
+      - Action buttons: Accept / Reject (for pending), Complete (for accepted)
+    API CALLS:
+      - GET /api/nurse-requests/nurse → list all
+      - PUT /api/nurse-requests/{id}/status?status=accepted
+      - PUT /api/nurse-requests/{id}/status?status=completed
+      - PUT /api/nurse-requests/{id}/status?status=cancelled
+
+[ ] Step 7.3: Availability Toggle
+    FILE: features/nurse-panel/availability/
+    CONTENT:
+      - Big toggle switch: Online ↔ Offline
+      - Schedule preferences (static for now)
+      - Current status display with green/gray indicator
+    API CALLS:
+      - PUT /api/nurses/availability?status=online
+      - PUT /api/nurses/availability?status=offline
+
+
+================================================================================
+SECTION 10: PHASE 8 - ADMIN PANEL (Auth Required, Role: admin)
+================================================================================
+
+Layout: AdminLayout
+Sidebar nav items: Dashboard, Pharmacy Management, Nurse Management,
+                   User Management, Reports, Activity Logs
+
+[ ] Step 8.1: Admin Dashboard
+    FILE: features/admin/dashboard/
+    DESIGN (from pharmarcy/dashboard.html - admin version):
+      METRIC CARDS:
+        - Total Users (with trend)
+        - Total Pharmacies (approved count)
+        - Total Nurses (approved count)
+        - Total Medicines
+      CHARTS (using simple CSS bars or Chart.js):
+        - Approval status breakdown
+        - Recent registrations timeline
+      RECENT ACTIVITY panel
+      PENDING APPROVALS quick list
+    API CALLS:
+      - GET /api/admin/dashboard
+        Returns: { totalUsers, totalPharmacies, approvedPharmacies,
+                   pendingPharmacies, totalNurses, totalMedicines }
+      - GET /api/admin/logs → recent activity (limit 5)
+
+[ ] Step 8.2: Pharmacy Approvals
+    FILE: features/admin/pharmacy-approvals/
+    DESIGN (from pharmarcy/PharmacyManagement.html):
+      TABLE:
+        - Columns: Pharmacy Name, Owner, Email, City, License, Status, Actions
+        - Status badge: Pending (yellow), Approved (green), Rejected (red)
+        - Actions: Approve (green button), Reject (red button)
+      FILTER: All | Pending | Approved | Rejected tabs
+    API CALLS:
+      - GET /api/pharmacies → (currently only returns approved)
+        [!] NOTE: Admin needs to see ALL pharmacies including pending/rejected
+        BACKEND GAP: Need GET /api/admin/pharmacies endpoint that returns all
+        WORKAROUND: If admin endpoint doesn't exist, this page won't work fully
+        SUGGESTION: Add GET /api/admin/pharmacies (returns all regardless of status)
+      - PUT /api/admin/pharmacies/{id}/approve?status=approved
+      - PUT /api/admin/pharmacies/{id}/approve?status=rejected
+
+[ ] Step 8.3: Nurse Approvals
+    FILE: features/admin/nurse-approvals/
+    DESIGN (from pharmarcy/NurseManagement.html):
+      TABLE:
+        - Columns: Name, Email, Phone, Qualification, License, Specialization, Status, Actions
+        - Status badge: Pending/Approved/Rejected
+        - Actions: Approve / Reject buttons
+      FILTER: All | Pending | Approved | Rejected tabs
+    API CALLS:
+      - GET /api/nurses/available → only returns online+approved
+        [!] NOTE: Admin needs ALL nurses
+        BACKEND GAP: Need GET /api/admin/nurses endpoint
+        SUGGESTION: Add GET /api/admin/nurses (returns all nurses regardless of status)
+      - PUT /api/admin/nurses/{id}/approve?status=approved
+      - PUT /api/admin/nurses/{id}/approve?status=rejected
+
+[ ] Step 8.4: User Management
+    FILE: features/admin/user-management/
+    DESIGN (from pharmarcy/UserManagement.html):
+      TABLE:
+        - Columns: Username, Email, Phone, Role, Status, Created, Actions
+        - Status: Active (green), Blocked (red), Inactive (gray)
+        - Actions: Block / Unblock buttons
+      SEARCH + FILTER: by role, by status
+    API CALLS:
+      - GET /api/admin/users → all users
+      - PUT /api/admin/users/{id}/block → block user
+      - PUT /api/admin/users/{id}/unblock → unblock user
+
+[ ] Step 8.5: Reports Page
+    FILE: features/admin/reports/
+    CONTENT:
+      - Summary statistics cards
+      - Breakdown by category
+      - Export buttons (PDF/Excel) - frontend generates from data
+    API CALLS:
+      - GET /api/admin/reports
+        Returns: { totalUsers, totalPharmacies, approvedPharmacies,
+                   pendingPharmacies, rejectedPharmacies, totalNurses,
+                   approvedNurses, pendingNurses, totalMedicines }
+
+[ ] Step 8.6: Activity Logs
+    FILE: features/admin/activity-logs/
+    CONTENT:
+      - Table: Admin, Action, Entity Type, Entity ID, Details, Timestamp
+      - Filter by action type
+      - Pagination
+    API CALLS:
+      - GET /api/admin/logs → all admin activity logs
+
+
+
+================================================================================
+SECTION 11: API ↔ FRONTEND SYNC MATRIX
+================================================================================
+
+Page/Component              | API Endpoint(s) Used                    | Status
+----------------------------|-----------------------------------------|--------
+Home                        | None (static)                           | Ready
+Login                       | POST /api/auth/login                    | Ready
+                            | POST /api/pharmacies/login              | Ready
+                            | POST /api/nurses/login                  | Ready
+SignUp (User)               | POST /api/auth/register                 | Ready
+SignUp (Pharmacy)           | POST /api/pharmacies/register           | Ready
+SignUp (Nurse)              | POST /api/nurses/register               | Ready
+Forgot Password             | POST /api/auth/forgot-password          | Ready
+                            | POST /api/auth/reset-password           | Ready
+Contact Us                  | None or POST /api/support/tickets       | [!] Gap
+User Dashboard              | GET /api/users/me                       | Ready
+Medicine Search             | GET /api/search/medicines?name=         | Ready
+                            | POST /api/search/prescription           | Ready
+                            | GET /api/reviews/pharmacy/{id}          | Ready (no avg)
+Nurse Booking               | GET /api/nurses/services                | Ready
+                            | GET /api/nurses/available               | Ready
+                            | POST /api/nurse-requests                | Ready
+                            | GET /api/reviews/nurse/{id}             | Ready (no avg)
+Feedback/Rating             | POST /api/reviews/pharmacy              | Ready
+                            | POST /api/reviews/nurse                 | Ready
+                            | GET /api/reviews/pharmacy/{id}          | Ready
+Help & Support              | None (static FAQ)                       | Ready
+User Profile                | GET /api/users/me                       | Ready
+                            | PUT /api/users/profile                  | Ready
+Saved Addresses             | GET/POST/PUT/DELETE /api/addresses      | Ready
+My Bookings                 | GET /api/nurse-requests/my              | Ready
+Security (Deactivate)       | POST /api/users/deactivate              | Ready
+Notifications               | GET /api/notifications                  | Ready
+                            | PUT /api/notifications/{id}/read        | Ready
+                            | PUT /api/notifications/read-all         | [!] Gap
+Pharmacy Dashboard          | GET /api/pharmacies/me/dashboard        | Ready
+                            | GET /api/medicines?pharmacyId=          | Ready
+Inventory                   | GET/POST/PUT/DELETE /api/medicines      | Ready
+                            | PUT /api/medicines/{id}/stock           | Ready
+                            | GET /api/medicines/categories           | Ready
+Pharmacy Settings           | GET/PUT /api/pharmacies/{id}            | Ready
+Nurse Dashboard             | GET /api/nurse-requests/nurse           | Ready
+                            | GET /api/reviews/nurse/{id}             | Ready
+Nurse Requests              | GET /api/nurse-requests/nurse           | Ready
+                            | PUT /api/nurse-requests/{id}/status     | Ready
+Nurse Availability          | PUT /api/nurses/availability?status=    | Ready
+Admin Dashboard             | GET /api/admin/dashboard                | Ready
+                            | GET /api/admin/logs                     | Ready
+Admin Pharmacy Approvals    | GET /api/admin/pharmacies (all)         | [!] Gap
+                            | PUT /api/admin/pharmacies/{id}/approve  | Ready
+Admin Nurse Approvals       | GET /api/admin/nurses (all)             | [!] Gap
+                            | PUT /api/admin/nurses/{id}/approve      | Ready
+Admin User Management       | GET /api/admin/users                    | Ready
+                            | PUT /api/admin/users/{id}/block         | Ready
+                            | PUT /api/admin/users/{id}/unblock       | Ready
+Admin Reports               | GET /api/admin/reports                  | Ready
+Admin Logs                  | GET /api/admin/logs                     | Ready
+
+
+================================================================================
+SECTION 12: ADDITIONAL BACKEND ENDPOINTS NEEDED FOR ADMIN
+================================================================================
+
+[!] CHANGE 7: GET /api/admin/pharmacies → Returns ALL pharmacies (not just approved)
+    Currently GET /api/pharmacies only returns approved ones.
+    Admin needs to see pending + rejected for approval workflow.
+    BACKEND FIX:
+      - Add method in AdminController: getAllPharmacies()
+      - In AdminService: pharmacyRepository.findAll()
+      - Returns List<Pharmacy> with all statuses
+
+[!] CHANGE 8: GET /api/admin/nurses → Returns ALL nurses (not just available)
+    Currently GET /api/nurses/available only returns online + approved.
+    Admin needs to see pending + rejected + offline nurses.
+    BACKEND FIX:
+      - Add method in AdminController: getAllNurses()
+      - In AdminService: nurseRepository.findAll()
+      - Returns List<Nurse> with all statuses
+
+
+
+================================================================================
+SECTION 13: RECOMMENDED IMPLEMENTATION ORDER (Sprint Plan)
+================================================================================
+
+SPRINT 1 (Days 1-3): Foundation ✅ COMPLETED
+  [x] 1. ng new + install dependencies + global styles
+  [x] 2. Create all TypeScript models (12 files)
+  [x] 3. Create auth.service.ts + auth.interceptor.ts (11 services total)
+  [x] 4. Create auth.guard.ts + role.guard.ts + guest.guard.ts
+  [x] 5. Setup app.routes.ts with lazy loading (23 routes)
+  [x] 6. Create PublicLayout + UserLayout + AdminLayout
+  [x] 7. Create PublicNavbar + UserNavbar + AdminSidebar + Footer + UserFooter
+         + NotificationPanel + StarRating components
+  [x] 8. Setup mock data system (core/mock/mock-data.ts)
+         - All services use dummy data with of().pipe(delay())
+         - Real API calls are commented with // TODO: prefix
+         - To switch to real API: uncomment HTTP calls, remove of() mocks
+  [x] 9. Auth interceptor configured for X-User-Email (JWT commented for future)
+  [x] 10. .gitignore properly configured
+
+SPRINT 2 (Days 4-6): Public Pages + Auth Flow ✅ COMPLETED
+  [x] 8. Build Home page (hero + features + stats bar)
+  [x] 9. Build Login page + connect to mock AuthService
+  [x] 10. Build SignUp page with conditional role forms (User/Pharmacy/Nurse)
+  [x] 11. Build Forgot Password page (3-step: email → OTP+password → success)
+  [x] 12. Build Contact Us page (split layout + form)
+  [x] 13. Build verified - all pages compile cleanly, navigation works
+
+SPRINT 3 (Days 7-10): User Dashboard ✅ COMPLETED
+  [x] 14. Build UserNavbar + UserFooter + NotificationPanel (done in Sprint 1)
+  [x] 15. Build User Dashboard page (welcome, search bar, quick actions)
+  [x] 16. Build Medicine Search page + filters + result cards
+  [x] 17. Build Nurse Booking page + booking modal + success flow
+  [x] 18. Build Feedback/Rating page with star rating component
+  [x] 19. Build Help & Support page (categories + FAQ accordion)
+  [x] 20. Build User Profile page (4 tabs: profile/addresses/bookings/security)
+
+SPRINT 4 (Days 11-13): Pharmacy & Nurse Panels
+  [ ] 21. Build AdminSidebar component (reusable for pharmacy/nurse/admin)
+  [ ] 22. Build Pharmacy Dashboard
+  [ ] 23. Build Inventory Management (table + add/edit/delete/stock modals)
+  [ ] 24. Build Pharmacy Settings
+  [ ] 25. Build Nurse Dashboard
+  [ ] 26. Build Nurse Requests page (with status update actions)
+  [ ] 27. Build Nurse Availability toggle
+
+SPRINT 5 (Days 14-16): Admin Panel
+  [ ] 28. Build Admin Dashboard with metric cards
+  [ ] 29. Build Pharmacy Approvals (table + approve/reject actions)
+  [ ] 30. Build Nurse Approvals (table + approve/reject actions)
+  [ ] 31. Build User Management (table + block/unblock)
+  [ ] 32. Build Reports page
+  [ ] 33. Build Activity Logs page
+
+SPRINT 6 (Days 17-18): Polish & Testing
+  [ ] 34. Add loading spinners to all API calls
+  [ ] 35. Add error handling + toast notifications
+  [ ] 36. Add form validations (all forms)
+  [ ] 37. Responsive design pass (mobile/tablet)
+  [ ] 38. Cross-browser testing
+  [ ] 39. Final API integration testing
+
+
+================================================================================
+SECTION 14: KEY TECHNICAL DECISIONS
+================================================================================
+
+1. AUTH STRATEGY:
+   - Store token + email + role in localStorage
+   - Auth interceptor adds X-User-Email header to every request
+   - Guards check localStorage for role-based routing
+   - Login page handles 3 different login endpoints based on context:
+     - Default login form → /api/auth/login (returns role in response)
+     - If role is pharmacy → also try /api/pharmacies/login
+     - If role is nurse → also try /api/nurses/login
+   - SIMPLIFIED APPROACH: Single login form with email + password
+     - Try /api/auth/login first
+     - If role comes back, route accordingly
+     - For pharmacy/nurse, they were registered with separate endpoints
+       but login can use the SAME /api/auth/login IF backend supports it
+     [!] VERIFY: Does /api/auth/login work for pharmacy/nurse accounts?
+         If NO (separate tables = separate logins), then login page needs
+         a role selector OR separate login pages per role.
+
+2. STATE MANAGEMENT:
+   - Simple services with BehaviorSubjects (no NgRx needed for this size)
+   - Auth state: BehaviorSubject<User | null>
+   - Notification count: BehaviorSubject<number>
+
+3. LAZY LOADING:
+   - Each feature module loaded on demand via loadComponent/loadChildren
+   - Reduces initial bundle size
+
+4. ERROR HANDLING:
+   - Global HTTP error interceptor
+   - 401 → redirect to login
+   - 400 → show validation errors under fields
+   - 404 → show "not found" message
+   - 500 → show generic error toast
+
+5. RESPONSIVE DESIGN:
+   - Breakpoints: 768px (tablet), 480px (mobile)
+   - Navbar collapses to hamburger on mobile
+   - Sidebar becomes overlay drawer on mobile
+   - Grid cards stack vertically on mobile
+
+
+================================================================================
+SECTION 15: BACKEND CHANGES SUMMARY (Action Items for medisync-api)
+================================================================================
+
+PRIORITY 1 (Required for core functionality):
+  [!] Add GET /api/admin/pharmacies → all pharmacies (any status)
+  [!] Add GET /api/admin/nurses → all nurses (any status)
+  [!] Verify: Can pharmacy/nurse accounts login via /api/auth/login?
+      If not, frontend login page needs role detection logic.
+
+PRIORITY 2 (Recommended for better UX):
+  [!] Add PUT /api/notifications/read-all → mark all notifications read
+  [!] Add GET /api/reviews/pharmacy/{id}/average → { avgRating, totalReviews }
+  [!] Add GET /api/reviews/nurse/{id}/average → { avgRating, totalReviews }
+
+PRIORITY 3 (Nice to have, can skip for MVP):
+  [!] Add mrp column to medicines table (for discount display)
+  [!] Add latitude/longitude to nurses table (for distance display)
+  [!] Add support_tickets table + API endpoints (for contact form backend)
+
+
+================================================================================
+SECTION 16: FILES TO CREATE (Complete List)
+================================================================================
+
+TOTAL COMPONENTS: ~45
+TOTAL SERVICES: 11
+TOTAL GUARDS: 2
+TOTAL INTERCEPTORS: 1
+TOTAL MODELS: 10
+TOTAL PIPES: 2
+
+ESTIMATED TIME: 16-18 working days (solo developer)
+
+================================================================================
+END OF PLAN
+================================================================================

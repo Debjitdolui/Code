@@ -1,0 +1,280 @@
+erDiagram
+
+    %% ===== USERS & AUTHENTICATION =====
+
+    roles {
+        INT role_id PK
+        VARCHAR role_name
+        TIMESTAMP created_at
+    }
+
+    users {
+        INT user_id PK
+        INT role_id FK
+        VARCHAR username
+        VARCHAR email
+        VARCHAR password_hash
+        VARCHAR phone
+        ENUM status
+        BOOLEAN is_active
+        TIMESTAMP last_login
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+    }
+
+    user_addresses {
+        INT address_id PK
+        INT user_id FK
+        VARCHAR address_line
+        VARCHAR city
+        VARCHAR state
+        VARCHAR pincode
+        DECIMAL latitude
+        DECIMAL longitude
+        BOOLEAN is_default
+    }
+
+    password_resets {
+        INT reset_id PK
+        INT user_id FK
+        VARCHAR otp_code
+        DATETIME expires_at
+        BOOLEAN is_used
+        TIMESTAMP created_at
+    }
+
+    user_sessions {
+        INT session_id PK
+        INT user_id FK
+        VARCHAR session_token
+        DATETIME expires_at
+        TIMESTAMP created_at
+    }
+
+    account_deactivations {
+        INT deactivation_id PK
+        INT user_id FK
+        VARCHAR reason
+        TIMESTAMP deactivated_at
+        TIMESTAMP reactivated_at
+    }
+
+    %% ===== PHARMACY MODULE =====
+
+    pharmacies {
+        INT pharmacy_id PK
+        INT owner_id FK
+        VARCHAR pharmacy_name
+        VARCHAR license_number
+        VARCHAR address
+        VARCHAR city
+        VARCHAR state
+        VARCHAR pincode
+        VARCHAR phone
+        DECIMAL latitude
+        DECIMAL longitude
+        ENUM approval_status
+        TIMESTAMP approved_at
+        INT approved_by FK
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+    }
+
+    medicine_categories {
+        INT category_id PK
+        VARCHAR category_name
+        VARCHAR description
+    }
+
+    medicines {
+        INT medicine_id PK
+        INT pharmacy_id FK
+        INT category_id FK
+        VARCHAR medicine_name
+        VARCHAR manufacturer
+        DECIMAL price
+        INT stock_quantity
+        DATE expiry_date
+        VARCHAR description
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+    }
+
+    inventory_logs {
+        INT log_id PK
+        INT medicine_id FK
+        INT pharmacy_id FK
+        ENUM action_type
+        INT quantity_change
+        INT stock_after
+        TIMESTAMP created_at
+    }
+
+    %% ===== NURSE MODULE =====
+
+    nurses {
+        INT nurse_id PK
+        INT user_id FK
+        VARCHAR full_name
+        VARCHAR qualification
+        VARCHAR license_number
+        VARCHAR specialization
+        ENUM availability_status
+        ENUM approval_status
+        INT approved_by FK
+        TIMESTAMP approved_at
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+    }
+
+    nurse_services {
+        INT service_id PK
+        VARCHAR service_name
+        VARCHAR description
+        DECIMAL base_price
+    }
+
+    nurse_requests {
+        INT request_id PK
+        INT patient_id FK
+        INT nurse_id FK
+        INT service_id FK
+        VARCHAR address
+        TEXT health_issue
+        DATE request_date
+        VARCHAR preferred_time
+        ENUM request_status
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+    }
+
+    %% ===== PRESCRIPTION SEARCH & ORDERS =====
+
+    prescription_searches {
+        INT search_id PK
+        INT user_id FK
+        DECIMAL user_latitude
+        DECIMAL user_longitude
+        DECIMAL max_distance_km
+        TIMESTAMP searched_at
+    }
+
+    prescription_search_items {
+        INT item_id PK
+        INT search_id FK
+        VARCHAR medicine_name
+    }
+
+    prescription_search_results {
+        INT result_id PK
+        INT search_id FK
+        INT pharmacy_id FK
+        DECIMAL total_price
+        DECIMAL distance_km
+        BOOLEAN has_all_medicines
+    }
+
+    %% ===== REVIEWS & RATINGS =====
+
+    pharmacy_reviews {
+        INT review_id PK
+        INT user_id FK
+        INT pharmacy_id FK
+        INT rating
+        TEXT review_text
+        TIMESTAMP created_at
+    }
+
+    nurse_reviews {
+        INT review_id PK
+        INT user_id FK
+        INT nurse_id FK
+        INT request_id FK
+        INT rating
+        TEXT review_text
+        TIMESTAMP created_at
+    }
+
+    %% ===== NOTIFICATIONS =====
+
+    notifications {
+        INT notification_id PK
+        INT user_id FK
+        VARCHAR title
+        TEXT message
+        ENUM notification_type
+        BOOLEAN is_read
+        TIMESTAMP created_at
+    }
+
+    %% ===== SUPPORT =====
+
+    support_tickets {
+        INT ticket_id PK
+        INT user_id FK
+        VARCHAR subject
+        TEXT description
+        ENUM ticket_status
+        TIMESTAMP created_at
+        TIMESTAMP resolved_at
+    }
+
+    support_responses {
+        INT response_id PK
+        INT ticket_id FK
+        INT responder_id FK
+        TEXT response_text
+        TIMESTAMP created_at
+    }
+
+    %% ===== ADMIN LOGS =====
+
+    admin_activity_logs {
+        INT log_id PK
+        INT admin_id FK
+        VARCHAR action
+        VARCHAR entity_type
+        INT entity_id
+        TEXT details
+        TIMESTAMP created_at
+    }
+
+    %% ===== RELATIONSHIPS =====
+
+    roles ||--o{ users : "has"
+    users ||--o{ user_addresses : "has"
+    users ||--o{ password_resets : "requests"
+    users ||--o{ user_sessions : "has"
+    users ||--o{ account_deactivations : "has"
+
+    users ||--o{ pharmacies : "owns"
+    users ||--o{ pharmacies : "approves"
+    pharmacies ||--o{ medicines : "stocks"
+    medicine_categories ||--o{ medicines : "categorizes"
+    medicines ||--o{ inventory_logs : "tracks"
+    pharmacies ||--o{ inventory_logs : "logs"
+
+    users ||--|| nurses : "is"
+    users ||--o{ pharmacies : "approves_nurse"
+    nurses ||--o{ nurse_requests : "assigned_to"
+    users ||--o{ nurse_requests : "requests"
+    nurse_services ||--o{ nurse_requests : "type_of"
+
+    users ||--o{ prescription_searches : "performs"
+    prescription_searches ||--o{ prescription_search_items : "contains"
+    prescription_searches ||--o{ prescription_search_results : "returns"
+    pharmacies ||--o{ prescription_search_results : "matched_in"
+
+    users ||--o{ pharmacy_reviews : "writes"
+    pharmacies ||--o{ pharmacy_reviews : "receives"
+    users ||--o{ nurse_reviews : "writes"
+    nurses ||--o{ nurse_reviews : "receives"
+    nurse_requests ||--o{ nurse_reviews : "reviewed_for"
+
+    users ||--o{ notifications : "receives"
+
+    users ||--o{ support_tickets : "submits"
+    support_tickets ||--o{ support_responses : "has"
+    users ||--o{ support_responses : "responds"
+
+    users ||--o{ admin_activity_logs : "performs"

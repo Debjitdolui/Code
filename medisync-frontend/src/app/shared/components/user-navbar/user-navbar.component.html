@@ -1,0 +1,41 @@
+<nav class="user-navbar">
+  <div class="navbar-container">
+    <a routerLink="/user/dashboard" class="navbar-brand">
+      <i class="ti ti-heartbeat"></i>
+      <span>MediSync</span>
+    </a>
+
+    <ul class="navbar-links">
+      <li><a routerLink="/user/dashboard" routerLinkActive="active">Dashboard</a></li>
+      <li><a routerLink="/user/medicine-search" routerLinkActive="active">Medicine Search</a></li>
+      <li><a routerLink="/user/nurse-booking" routerLinkActive="active">Nurse Booking</a></li>
+      <li><a routerLink="/user/feedback" routerLinkActive="active">Feedback / Rating</a></li>
+      <li><a routerLink="/user/support" routerLinkActive="active">Help & Support</a></li>
+    </ul>
+
+    <div class="navbar-actions">
+      <button class="icon-btn" (click)="toggleNotifications()">
+        <i class="ti ti-bell"></i>
+        <span class="badge" *ngIf="unreadCount > 0">{{ unreadCount }}</span>
+      </button>
+
+      <button class="profile-btn" (click)="toggleProfileMenu()">
+        <i class="ti ti-user-circle"></i>
+      </button>
+
+      <!-- Profile Dropdown -->
+      <div class="profile-dropdown" *ngIf="showProfileMenu">
+        <a routerLink="/user/profile" class="dropdown-item" (click)="closeDropdowns()">
+          <i class="ti ti-user"></i> My Profile
+        </a>
+        <a routerLink="/user/profile" fragment="bookings" class="dropdown-item" (click)="closeDropdowns()">
+          <i class="ti ti-calendar"></i> My Bookings
+        </a>
+        <div class="dropdown-divider"></div>
+        <button class="dropdown-item danger" (click)="logout()">
+          <i class="ti ti-logout"></i> Logout
+        </button>
+      </div>
+    </div>
+  </div>
+</nav>

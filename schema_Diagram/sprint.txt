@@ -1,0 +1,213 @@
+ User Registration US-001 As a user, I want to register an account so that I 
+can access the platform securely.
+Username must be unique and not exist in the system.
+Email ID must be valid format and not already registered.
+Password must include uppercase, lowercase, number and special 
+character.
+Password input must be masked (hidden) during entry
+4 Hours High
+User Login and 
+Authentication US-002 As a user, I want to log in securely so that my 
+account and data remain protected.
+User must log in using registered email/username and password.
+Invalid credentials must show error message.
+Password field must be masked during entry.
+Forgot password option must be available.
+Successful login must start user session and restrict unauthorized access.
+3 Hours High
+Role Management US-003
+As a admin, I want role-based access for admin, 
+pharmacy, nurse and customers so that system 
+access remains controlled.
+System support separate roles like Admin, Pharmacy, Customeand Nurse 
+individually.
+Users must only access modules permitted to their role.
+Admin must be able to assign and manage user roles successfully.
+12 Hours High
+Pharmacy Management US-004
+As a pharmacy owner, I want to register my 
+pharmacy so that I can manage medicine 
+inventory online.
+Pharmacy name, address, contact number, and license number should be 
+mandatory. Duplicate pharmacy registration should not be allowed. 
+Admin approval should activate pharmacy account.
+8 Hours High
+Manage Inventory (Add & 
+Update Medicines) US-005
+As a pharmacy owner, I want to add medicines to 
+inventory and update stock quantity so that 
+inventory is managed digitally and remains 
+accurate in real time.
+Medicine must have name, category, valid numeric quantity & price, and 
+future expiry date.
+System must prevent duplicate medicine entries and show warning.
+Medicine details must be saved successfully in inventory.
+Pharmacy owner must increase/decrease stock quantity.
+Stock must update instantly and not allow negative values.
+9 Hours High
+Medicine Comparison US-006
+As a customer, I want to compare prices from 
+different pharmacies so that I can choose 
+affordable options.
+Customer must compare medicine prices across multiple pharmacies.
+System must show availability status per pharmacy.
+Pharmacy ratings and reviews must be visible.
+Lowest price must be clearly highlighted.
+5 Hours Medium
+Nurse Registration US-007 As a nurse, I want to register and log in so that I 
+can provide healthcare support services.
+Nurse should register using valid personal details. Qualification and license 
+details should be mandatory. Duplicate email or phone number should not 
+be accepted. Admin approval should activate nurse account. Registration 
+confirmation message should appear.
+6 Hours High
+Nurse Availability US-008 As a nurse, I want to update my availability status 
+so that patients can request services accordingly.
+Nurse should update online/offline status. Availability status should 
+update in real time. patients should view available nurses only. 4 Hours Medium
+Nurse Request 
+Management US-009 As a patient, I want to request nurse assistance so 
+that I can receive healthcare support at home.
+ Patients should submit nurse requests with address and health issue 
+details. Request date and preferred timing should be selected. Nurses 
+should receive instant request notifications. Assigned nurse details should 
+display to patient.
+10 Hours High
+Dashboard & Analytics US-010 As an admin, I want a dashboard overview so that 
+I can monitor system activities easily.
+Dashboard should display total orders, users, and medicines. Low stock 
+and expiry alerts should appear. Sales and order statistics should display 
+using charts. Recent activities should update in real time.
+10 Hours High
+5/26/2026 12:25:54
+Admin Report Generation US-011 As an admin, I want inventory and sales reports so 
+that business performance can be analyzed.
+Reports should generate correctly based on selected filters. Inventory and 
+sales reports should display accurate data. PDF and Excel export options 
+should work successfully. Report download should complete without 
+errors.
+8 Hours High
+Review & Ratings US-012 As a customer, I want to rate pharmacies and 
+nurse services so that services quality improves.
+Customers should rate pharmacies and nurse services after completion. 
+Ratings should be submitted successfully.Reviews and comments should 
+display properly.Invalid or empty reviews should not be accepted.
+4 Hours Low
+Security Management US-013
+As an admin, I want secure data storage and 
+monitoring so that user and business data remain 
+protected.
+Passwords should remain encrypted in the database. Unauthorized users 
+should not access restricted modules. Session timeout should work after 
+inactivity. Invalid login attempts should display error message. User data 
+should remain protected from unauthorized access.
+9 Hours High
+Customer Profile 
+Management US-014
+As a customer, I want to update my personal 
+details and address so that deliveries reach the 
+correct locatiion.
+Customer should update name, phone number, and address successfully.
+Empty mandatory fields should show validation error. Updated details 
+should save in database immediately. Duplicate phone number or email 
+should not be accepted.
+8 Hours Medium
+Pharmacy Dashboard US-015
+As a pharmacy owner, I want a dashboard showing 
+stock, orders, and alerts so that I can monitor 
+pharmacy activities easily.
+Dashboard should display total medicines and stock count. Pending and 
+completed orders should display correctly. Low stock alerts should appear 
+on dashboard. Sales summary and recent activities should display 
+properly.
+13 Hours High
+Admin User Monitoring US-016 As a admin, I want to monitor active users so that 
+suspicious or inactive accounts can be managed.
+Admin dashboard should display active and inactive users. Suspicious login 
+activities should appear in reports. Admin should block or manage inactive 
+accounts. User activity logs should update in real time.
+8 Hours Medium
+Medicine Category 
+Management US-017 As a pharmacy owner, I want medicine categories  
+so that inventory remains organized properly.
+Medicine should be grouped into categories like tablets, syrups, 
+injectioms, and medical equipment. Medicine category should be 
+selected.       Quantity should accept only numeric values. Expiry date 
+should be greater than current date. Price field should allow valid numeric 
+input. Medicine details should save successfully in inventory database. 
+Duplicate medicine entry should show warning message.
+8 Hours Medium
+Search Filters US-018 As a customer, I want filters while searching 
+medicine so that I can find medicines faster.
+Customers should search medicines using medicine name or category. 
+Search results should display pharmacy name and stock availability. 
+Search results should show medicine price. Unavailable medicines should 
+display out-of-stock message. Search response should load quickly and 
+accurately.
+8 Hours Medium
+Contact & Support US-019 As a user, I want a support/contact section so that 
+I can report issues or ask for help.
+User should submit support queries successfully. Name, contact , and 
+issue description should be mandatory. Empty support forms should show 
+validation errors.Support acknowledgement message should appear after 
+submission. Admin  should view and manage support requests properly.  
+6 Hours Low
+Notification Management US-020 As a user, I want notifications and alerts so that I 
+stay updated about the system activities.
+User should receive notifications for important system activities. 
+Notification should appear instantly on dashboard. Read and unread 
+notification status should update correctly. Dupliacte notifications should 
+not appear repeatedly. 
+5 Hours Medium
+Pharmacy Approval US-021
+As an admin, I want to approve pharmacy 
+registration so that only verified pharmacies can 
+access the platform.
+Newly registered pharmacies should remain in pending status until admin 
+approval. Admin should view pharmacy details before approval or 
+rejection. Approved pharmacies should access the pharmacy dashboard 
+successfully. Rejected pharmacies should receive a rejection 
+notification/message. Duplicate pharmacy registrations should not be 
+accepted. Admin actions should be stored in audit logs properly.
+6 Hours High
+Nurse Approval 
+Management US-022
+As an admin, I want to approve or reject nurse 
+registrations so that only verified nurses can 
+provide healthcare services.
+Newly registered nurses should remain in pending status until admin 
+verification. Admin should view nurse qualification and license details 
+before approval. Approved nurses should access the nurse dashboard 
+successfully. Rejected nurses should receive rejection notifications 
+properly. Duplicate nurse registrations should not be accepted. All 
+approval and rejection activities should be stored .
+7 Hours High
+Nurse Performance Rating US-023 As a customer, I want to rate nurse services so 
+that service quality can improve continously.
+Customers should submit ratings and reviews successfully after service 
+completion.Ratings should display correctly on nurse profiles. Average 
+rating should update automatically after new reviews. Empty or invalid 
+reviews should not be accepted. Duplicate ratings for the same service 
+should be restricted. Admin should monitor and manage inappropriate 
+reviews if required.
+5 Hours Medium
+Account Deactivation 
+Management US-024
+As a user, I want to deactivate my account 
+temporarily so that I can stop using the platform 
+when needed.
+Users should deactivate accounts successfully. Deactivated accounts 
+should not allow login access. User data should remain securely stored 
+after deactivation. Users should reactivate accounts using proper 
+verification. Invalid deactivation requests should show error messages. 
+Admin should monitor account deactivation activities.
+5 Hours High
+Forgot Password 
+Management US-025 As a user, I want to reset my forgotten password 
+so that I can regain access to my account securely.
+User should request password reset using registered email or phone 
+number. OTP or reset link should be sent successfully. Invalid email, phone 
+number, or OTP should show proper error messages. New password 
+should follow password validation rules. Old password should not work 
+after successful reset. Password reset activity should be logged securely in 
+the system.

@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Medisync — Settings</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.30.0/dist/tabler-icons.min.css"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --bg:#f5f6fa;--sidebar-bg:#0f172a;--surface:#fff;--border:#e8eaf0;
+      --text-primary:#0f172a;--text-secondary:#64748b;--text-muted:#94a3b8;
+      --accent:#3b5bdb;--accent-light:#eef2ff;
+      --radius:10px;--radius-lg:14px;
+      --shadow:0 1px 3px rgba(15,23,42,.07),0 1px 2px rgba(15,23,42,.04);
+      --shadow-md:0 4px 16px rgba(15,23,42,.10);
+      --danger:#dc2626;--success:#16a34a;--warning:#d97706;
+    }
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text-primary);min-height:100vh;display:flex;font-size:14px;line-height:1.5}
+
+    /* ── SIDEBAR ── */
+    .sidebar{width:240px;min-height:100vh;background:var(--sidebar-bg);display:flex;flex-direction:column;flex-shrink:0;position:sticky;top:0;height:100vh}
+    .sidebar-logo{display:flex;align-items:center;gap:10px;padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,.06)}
+    .logo-icon{width:34px;height:34px;background:var(--accent);border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px}
+    .logo-name{font-size:17px;font-weight:600;color:#fff;letter-spacing:-.3px}
+    .logo-tag{font-size:10px;font-weight:500;color:#475569;text-transform:uppercase;letter-spacing:.8px;display:block;margin-top:1px}
+    .sidebar-nav{flex:1;padding:14px 12px;display:flex;flex-direction:column;gap:1px;overflow-y:auto}
+    .nav-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:#334155;padding:12px 8px 5px}
+    .nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;color:#64748b;cursor:pointer;transition:background .15s,color .15s;font-size:13.5px;text-decoration:none}
+    .nav-item i{font-size:17px;flex-shrink:0}
+    .nav-item:hover{background:#1e293b;color:#cbd5e1}
+    .nav-item.active{background:rgba(59,91,219,.2);color:#818cf8;font-weight:500}
+    .sidebar-footer{padding:12px;border-top:1px solid rgba(255,255,255,.06)}
+    .user-row{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;cursor:pointer;transition:background .15s}
+    .user-row:hover{background:#1e293b}
+    .avatar{width:32px;height:32px;background:#1e293b;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#94a3b8;flex-shrink:0}
+    .u-name{font-size:13px;color:#e2e8f0;font-weight:500}
+    .u-role{font-size:11px;color:#475569}
+    .logout-row{display:flex;align-items:center;gap:8px;padding:8px 10px;margin-top:2px;border-radius:8px;color:#475569;cursor:pointer;font-size:13px;transition:background .15s,color .15s}
+    .logout-row:hover{background:#1e293b;color:#f87171}
+
+    /* ── MAIN ── */
+    .main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+    .topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 28px;height:60px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;position:relative}
+    .topbar-date{font-size:13px;color:var(--text-muted)}
+    .topbar-date strong{color:var(--text-secondary);font-weight:500}
+    .topbar-right{display:flex;align-items:center;gap:8px}
+    .icon-btn{width:36px;height:36px;border-radius:8px;border:1px solid var(--border);background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-secondary);font-size:17px;transition:background .15s;position:relative}
+    .icon-btn:hover{background:var(--bg)}
+    .notif-dot{position:absolute;top:6px;right:6px;width:7px;height:7px;background:#ef4444;border-radius:50%;border:1.5px solid #fff}
+    .admin-chip{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:6px 12px;font-size:13px;font-weight:500;color:var(--text-primary);cursor:pointer;transition:background .15s}
+    .admin-chip:hover{background:#eef2ff}
+    .admin-chip i{font-size:17px;color:var(--text-muted)}
+
+    /* ── CONTENT ── */
+    .content{flex:1;padding:28px;overflow-y:auto}
+    .page-header{margin-bottom:28px}
+    .page-header h1{font-size:22px;font-weight:600;letter-spacing:-.4px}
+    .page-header p{font-size:13.5px;color:var(--text-secondary);margin-top:3px}
+
+    /* ── SETTINGS LAYOUT ── */
+    .settings-layout{display:flex;gap:24px;align-items:flex-start}
+    .settings-nav{width:220px;flex-shrink:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow);overflow:hidden;position:sticky;top:0}
+    .sn-item{display:flex;align-items:center;gap:10px;padding:11px 16px;font-size:13.5px;color:var(--text-secondary);cursor:pointer;transition:background .15s,color .15s;border-left:3px solid transparent}
+    .sn-item i{font-size:17px;flex-shrink:0}
+    .sn-item:hover{background:var(--bg);color:var(--text-primary)}
+    .sn-item.active{background:var(--accent-light);color:var(--accent);border-left-color:var(--accent);font-weight:500}
+    .sn-divider{height:1px;background:var(--border);margin:4px 0}
+    .settings-main{flex:1;display:flex;flex-direction:column;gap:20px;min-width:0}
+
+    /* ── SECTION CARD ── */
+    .section-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow);overflow:hidden;display:none}
+    .section-card.visible{display:block}
+    .sc-header{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
+    .sc-icon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+    .sc-icon.blue{background:#eef2ff;color:var(--accent)}
+    .sc-icon.green{background:#f0fdf4;color:#16a34a}
+    .sc-icon.amber{background:#fffbeb;color:#d97706}
+    .sc-icon.red{background:#fef2f2;color:#dc2626}
+    .sc-icon.purple{background:#f5f3ff;color:#7c3aed}
+    .sc-icon.cyan{background:#ecfeff;color:#0891b2}
+    .sc-title{font-size:15px;font-weight:600}
+    .sc-desc{font-size:12.5px;color:var(--text-muted);margin-top:1px}
+    .sc-body{padding:22px}
+
+    /* ── FORM ELEMENTS ── */
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .form-grid.full{grid-template-columns:1fr}
+    .form-group{display:flex;flex-direction:column;gap:5px}
+    .form-label{font-size:12.5px;font-weight:500;color:var(--text-secondary)}
+    .form-label span{color:#ef4444;margin-left:2px}
+    .form-input{padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13.5px;color:var(--text-primary);background:#fff;outline:none;transition:border-color .15s,box-shadow .15s;width:100%}
+    .form-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(59,91,219,.08)}
+    .form-input:disabled{background:var(--bg);color:var(--text-muted);cursor:not-allowed}
+    .form-select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+    .form-hint{font-size:11.5px;color:var(--text-muted)}
+    .form-divider{height:1px;background:var(--border);margin:8px 0}
+
+    /* Avatar upload */
+    .avatar-upload{display:flex;align-items:center;gap:16px;margin-bottom:20px}
+    .avatar-lg{width:68px;height:68px;border-radius:50%;background:var(--accent-light);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:600;color:var(--accent);flex-shrink:0;position:relative;overflow:hidden}
+    .avatar-lg img{width:100%;height:100%;object-fit:cover;display:none}
+    .avatar-actions{display:flex;flex-direction:column;gap:6px}
+    .btn-sm{padding:6px 12px;border-radius:7px;font-family:'DM Sans',sans-serif;font-size:12.5px;font-weight:500;cursor:pointer;transition:background .15s,border-color .15s;display:inline-flex;align-items:center;gap:5px}
+    .btn-sm.primary{background:var(--accent);color:#fff;border:none}
+    .btn-sm.primary:hover{background:#2f4ac7}
+    .btn-sm.ghost{background:transparent;color:var(--text-secondary);border:1px solid var(--border)}
+    .btn-sm.ghost:hover{background:var(--bg)}
+    .btn-sm.danger{background:transparent;color:var(--danger);border:1px solid #fecaca}
+    .btn-sm.danger:hover{background:#fef2f2}
+
+    /* Toggle switch */
+    .toggle-row{display:flex;align-items:flex-start;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--border)}
+    .toggle-row:last-child{border-bottom:none}
+    .toggle-info{flex:1;padding-right:20px}
+    .toggle-label{font-size:13.5px;font-weight:500;color:var(--text-primary)}
+    .toggle-desc{font-size:12px;color:var(--text-muted);margin-top:2px}
+    .toggle{position:relative;width:40px;height:22px;flex-shrink:0}
+    .toggle input{opacity:0;width:0;height:0}
+    .toggle-slider{position:absolute;inset:0;background:#cbd5e1;border-radius:20px;cursor:pointer;transition:background .2s}
+    .toggle-slider::before{content:'';position:absolute;width:16px;height:16px;background:#fff;border-radius:50%;top:3px;left:3px;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+    .toggle input:checked + .toggle-slider{background:var(--accent)}
+    .toggle input:checked + .toggle-slider::before{transform:translateX(18px)}
+
+    /* Radio group */
+    .radio-group{display:flex;flex-direction:column;gap:8px}
+    .radio-item{display:flex;align-items:center;gap:10px;padding:10px 14px;border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:border-color .15s,background .15s}
+    .radio-item:hover{background:var(--bg)}
+    .radio-item.selected{border-color:var(--accent);background:var(--accent-light)}
+    .radio-item input[type=radio]{accent-color:var(--accent);width:15px;height:15px;flex-shrink:0}
+    .radio-text{flex:1}
+    .radio-title{font-size:13.5px;font-weight:500}
+    .radio-subtitle{font-size:12px;color:var(--text-muted);margin-top:1px}
+
+    /* Color palette */
+    .color-palette{display:flex;gap:8px;flex-wrap:wrap}
+    .color-swatch{width:32px;height:32px;border-radius:8px;cursor:pointer;border:2px solid transparent;transition:transform .15s,border-color .15s;position:relative}
+    .color-swatch:hover{transform:scale(1.1)}
+    .color-swatch.selected{border-color:var(--text-primary)}
+    .color-swatch.selected::after{content:'';position:absolute;inset:5px;border-radius:3px;background:rgba(255,255,255,.5)}
+
+    /* Session / connected item */
+    .session-item{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--border)}
+    .session-item:last-child{border-bottom:none}
+    .session-icon{width:36px;height:36px;border-radius:9px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:17px;color:var(--text-muted);flex-shrink:0}
+    .session-info{flex:1}
+    .session-name{font-size:13.5px;font-weight:500}
+    .session-meta{font-size:12px;color:var(--text-muted);margin-top:1px}
+    .session-badge{font-size:11px;font-weight:500;padding:3px 8px;border-radius:20px}
+    .session-badge.current{background:#f0fdf4;color:#16a34a}
+    .session-badge.old{background:#f1f5f9;color:#64748b}
+
+    /* Danger zone */
+    .danger-item{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--border)}
+    .danger-item:last-child{border-bottom:none}
+    .danger-info{}
+    .danger-title{font-size:13.5px;font-weight:500}
+    .danger-desc{font-size:12px;color:var(--text-muted);margin-top:2px}
+
+    /* Save bar */
+    .save-bar{display:flex;align-items:center;justify-content:space-between;padding:14px 22px;border-top:1px solid var(--border);background:#fafbfd}
+    .save-bar-left{font-size:13px;color:var(--text-muted)}
+    .save-bar-right{display:flex;gap:8px}
+    .btn{padding:9px 18px;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13.5px;font-weight:500;cursor:pointer;transition:background .15s,border-color .15s;display:inline-flex;align-items:center;gap:6px}
+    .btn.ghost{background:transparent;color:var(--text-secondary);border:1px solid var(--border)}
+    .btn.ghost:hover{background:var(--bg)}
+    .btn.primary{background:var(--accent);color:#fff;border:none}
+    .btn.primary:hover{background:#2f4ac7}
+    .btn.danger{background:var(--danger);color:#fff;border:none}
+    .btn.danger:hover{background:#b91c1c}
+
+    /* Breadcrumb */
+    .breadcrumb{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--text-muted);margin-bottom:6px}
+    .breadcrumb span{cursor:pointer;transition:color .15s}
+    .breadcrumb span:hover{color:var(--text-secondary)}
+    .breadcrumb i{font-size:13px}
+
+    /* Profile dropdown */
+    .profile-dropdown{display:none;position:absolute;top:68px;right:20px;width:220px;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-md);z-index:150;overflow:hidden;padding:6px}
+    .profile-dropdown.open{display:block}
+    .pd-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:13.5px;color:var(--text-primary);transition:background .15s}
+    .pd-item:hover{background:var(--bg)}
+    .pd-item i{font-size:16px;color:var(--text-muted)}
+    .pd-divider{height:1px;background:var(--border);margin:4px 0}
+    .pd-item.danger{color:#dc2626}
+    .pd-item.danger i{color:#dc2626}
+
+    /* TOAST */
+    .toast-container{position:fixed;bottom:24px;right:24px;display:flex;flex-direction:column;gap:8px;z-index:999}
+    .toast{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px 16px;box-shadow:var(--shadow-md);font-size:13.5px;color:var(--text-primary);animation:slideIn .25s ease;min-width:260px}
+    .toast i{font-size:18px}
+    .toast.success i{color:#16a34a}
+    .toast.info i{color:var(--accent)}
+    .toast.warning i{color:#d97706}
+    .toast.danger i{color:var(--danger)}
+    @keyframes slideIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes slideOut{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(12px)}}
+
+    /* MODAL */
+    .modal-overlay{display:none;position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:300;align-items:center;justify-content:center}
+    .modal-overlay.open{display:flex}
+    .modal{background:#fff;border-radius:16px;width:420px;max-width:90vw;box-shadow:0 24px 64px rgba(15,23,42,.2);overflow:hidden}
+    .modal-header{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid var(--border)}
+    .modal-header h3{font-size:16px;font-weight:600}
+    .modal-close{width:30px;height:30px;border-radius:7px;border:1px solid var(--border);background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-secondary);font-size:16px;transition:background .15s}
+    .modal-close:hover{background:var(--bg)}
+    .modal-body{padding:22px}
+    .modal-body p{font-size:13.5px;color:var(--text-secondary);line-height:1.6}
+    .modal-footer{padding:14px 22px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px}
+
+    /* Responsive */
+    @media(max-width:900px){.settings-layout{flex-direction:column}.settings-nav{width:100%;position:static}}
+    @media(max-width:760px){body{flex-direction:column}.sidebar{width:100%;min-height:unset;height:auto;position:static}.sidebar-nav{flex-direction:row;flex-wrap:wrap}.nav-label{display:none}.content{padding:16px}}
+    @media(max-width:600px){.form-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+
+<!-- ── SIDEBAR ── -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon"><i class="ti ti-heart-rate-monitor"></i></div>
+    <div>
+      <div class="logo-name">Medisync</div>
+      <span class="logo-tag">Admin panel</span>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-label">Overview</div>
+    <a class="nav-item" href="dashboard.html"><i class="ti ti-layout-dashboard"></i>Dashboard</a>
+    <div class="nav-label">Management</div>
+    <a class="nav-item" href="UserManagement.html"><i class="ti ti-users"></i>User Management</a>
+    <a class="nav-item" href="NurseManagement.html"><i class="ti ti-stethoscope"></i>Nurse Management</a>
+    <a class="nav-item" href="PharmacyManagement.html"><i class="ti ti-building-store"></i>Pharmacy Management</a>
+    <a class="nav-item" href="Inventory.html"><i class="ti ti-pill"></i>Inventory</a>
+    <div class="nav-label">System</div>
+    <a class="nav-item" href="Analytics.html"><i class="ti ti-chart-bar"></i>Analytics</a>
+    <a class="nav-item active" href="Settings.html"><i class="ti ti-settings"></i>Settings</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-row">
+      <div class="avatar">AD</div>
+      <div>
+        <div class="u-name">Admin User</div>
+        <div class="u-role">Super Admin</div>
+      </div>
+    </div>
+    <div class="logout-row" id="logoutBtn"><i class="ti ti-logout" style="font-size:16px"></i>Sign out</div>
+  </div>
+</aside>
+
+<!-- ── MAIN ── -->
+<main class="main">
+  <header class="topbar">
+    <div class="topbar-date" id="topbarDate"></div>
+    <div class="topbar-right">
+      <button class="icon-btn" aria-label="Search" onclick="showToast('Search coming soon','info')"><i class="ti ti-search"></i></button>
+      <button class="icon-btn" aria-label="Notifications" onclick="showToast('No new notifications','info')">
+        <i class="ti ti-bell"></i>
+      </button>
+      <div class="admin-chip" id="adminChipBtn">
+        <i class="ti ti-user-circle"></i>Admin
+        <i class="ti ti-chevron-down" style="font-size:14px;color:var(--text-muted)"></i>
+      </div>
+    </div>
+    <!-- Profile dropdown -->
+    <div class="profile-dropdown" id="profileDropdown">
+      <div class="pd-item"><i class="ti ti-user"></i>My Profile</div>
+      <div class="pd-item"><i class="ti ti-settings"></i>Settings</div>
+      <div class="pd-item"><i class="ti ti-help-circle"></i>Help &amp; Support</div>
+      <div class="pd-divider"></div>
+      <div class="pd-item danger" id="dropdownLogout"><i class="ti ti-logout"></i>Sign out</div>
+    </div>
+  </header>
+
+  <div class="content">
+    <div class="page-header">
+      <div class="breadcrumb">
+        <span onclick="window.location='dashboard.html'">Dashboard</span>
+        <i class="ti ti-chevron-right"></i>
+        <span style="color:var(--text-primary);font-weight:500">Settings</span>
+      </div>
+      <h1>Settings</h1>
+      <p>Manage your account preferences and system configuration</p>
+    </div>
+
+    <div class="settings-layout">
+      <!-- Left nav -->
+      <div class="settings-nav">
+        <div class="sn-item active" data-section="profile"><i class="ti ti-user"></i>Profile</div>
+        <div class="sn-item" data-section="account"><i class="ti ti-shield-lock"></i>Account &amp; Security</div>
+        <div class="sn-item" data-section="notifications"><i class="ti ti-bell"></i>Notifications</div>
+        <div class="sn-item" data-section="appearance"><i class="ti ti-palette"></i>Appearance</div>
+        <div class="sn-item" data-section="system"><i class="ti ti-server"></i>System</div>
+        <div class="sn-item" data-section="sessions"><i class="ti ti-device-laptop"></i>Sessions</div>
+        <div class="sn-divider"></div>
+        <div class="sn-item" data-section="danger" style="color:#dc2626"><i class="ti ti-alert-triangle" style="color:#dc2626"></i>Danger Zone</div>
+      </div>
+
+      <!-- Settings sections -->
+      <div class="settings-main">
+
+        <!-- ── PROFILE ── -->
+        <div class="section-card visible" id="sec-profile">
+          <div class="sc-header">
+            <div class="sc-icon blue"><i class="ti ti-user"></i></div>
+            <div>
+              <div class="sc-title">Profile Information</div>
+              <div class="sc-desc">Update your personal details and display name</div>
+            </div>
+          </div>
+          <div class="sc-body">
+            <div class="avatar-upload">
+              <div class="avatar-lg" id="avatarDisplay">AD</div>
+              <div class="avatar-actions">
+                <button class="btn-sm primary" onclick="document.getElementById('avatarInput').click()"><i class="ti ti-upload" style="font-size:13px"></i>Upload photo</button>
+                <button class="btn-sm ghost" id="removeAvatarBtn"><i class="ti ti-trash" style="font-size:13px"></i>Remove</button>
+                <input type="file" id="avatarInput" accept="image/*" style="display:none"/>
+                <div class="form-hint" style="margin-top:2px">JPG, PNG up to 2MB</div>
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label">First Name <span>*</span></label>
+                <input class="form-input" type="text" value="Admin" id="fieldFirstName"/>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Last Name <span>*</span></label>
+                <input class="form-input" type="text" value="User" id="fieldLastName"/>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Email Address <span>*</span></label>
+                <input class="form-input" type="email" value="admin@medisync.com" id="fieldEmail"/>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Phone Number</label>
+                <input class="form-input" type="tel" value="+1 (555) 012-3456" id="fieldPhone"/>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Role</label>
+                <input class="form-input" type="text" value="Super Admin" disabled/>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Department</label>
+                <select class="form-input form-select" id="fieldDept">
+                  <option>Administration</option>
+                  <option>Clinical Operations</option>
+                  <option>IT &amp; Systems</option>
+                  <option>Pharmacy</option>
+                </select>
+              </div>
+              <div class="form-group" style="grid-column:1/-1">
+                <label class="form-label">Bio</label>
+                <textarea class="form-input" rows="3" style="resize:vertical" id="fieldBio" placeholder="A short bio about yourself…">Super Admin overseeing all Medisync operations and platform management.</textarea>
+              </div>
+            </div>
+          </div>
+          <div class="save-bar">
+            <span class="save-bar-left" id="profileSaveStatus">All changes saved</span>
+            <div class="save-bar-right">
+              <button class="btn ghost" onclick="resetSection('profile')"><i class="ti ti-refresh" style="font-size:15px"></i>Reset</button>
+              <button class="btn primary" onclick="saveSection('profile')"><i class="ti ti-device-floppy" style="font-size:15px"></i>Save changes</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── ACCOUNT & SECURITY ── -->
+        <div class="section-card" id="sec-account">
+          <div class="sc-header">
+            <div class="sc-icon green"><i class="ti ti-shield-lock"></i></div>
+            <div>
+              <div class="sc-title">Account &amp; Security</div>
+              <div class="sc-desc">Manage your password and two-factor authentication</div>
+            </div>
+          </div>
+          <div class="sc-body">
+            <div style="margin-bottom:20px">
+              <div style="font-size:13.5px;font-weight:600;margin-bottom:14px">Change Password</div>
+              <div class="form-grid full">
+                <div class="form-group">
+                  <label class="form-label">Current Password</label>
+                  <input class="form-input" type="password" placeholder="Enter current password" id="fieldCurrPwd"/>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">New Password</label>
+                  <input class="form-input" type="password" placeholder="At least 8 characters" id="fieldNewPwd"/>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Confirm New Password</label>
+                  <input class="form-input" type="password" placeholder="Repeat new password" id="fieldConfPwd"/>
+                </div>
+              </div>
+              <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+                <span id="pwd-len"  class="form-hint" style="display:flex;gap:4px;align-items:center"><i class="ti ti-circle" style="font-size:11px"></i>8+ characters</span>
+                <span id="pwd-upper"class="form-hint" style="display:flex;gap:4px;align-items:center"><i class="ti ti-circle" style="font-size:11px"></i>Uppercase letter</span>
+                <span id="pwd-num"  class="form-hint" style="display:flex;gap:4px;align-items:center"><i class="ti ti-circle" style="font-size:11px"></i>Number</span>
+                <span id="pwd-sym"  class="form-hint" style="display:flex;gap:4px;align-items:center"><i class="ti ti-circle" style="font-size:11px"></i>Symbol</span>
+              </div>
+            </div>
+            <div class="form-divider"></div>
+            <div style="margin-top:20px">
+              <div style="font-size:13.5px;font-weight:600;margin-bottom:4px">Two-Factor Authentication</div>
+              <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:14px">Add an extra layer of security to your account</div>
+              <div class="toggle-row">
+                <div class="toggle-info">
+                  <div class="toggle-label">Authenticator App (TOTP)</div>
+                  <div class="toggle-desc">Use Google Authenticator or similar app</div>
+                </div>
+                <label class="toggle"><input type="checkbox" checked/><span class="toggle-slider"></span></label>
+              </div>
+              <div class="toggle-row">
+                <div class="toggle-info">
+                  <div class="toggle-label">SMS Verification</div>
+                  <div class="toggle-desc">Receive a code via text message</div>
+                </div>
+                <label class="toggle"><input type="checkbox"/><span class="toggle-slider"></span></label>
+              </div>
+              <div class="toggle-row">
+                <div class="toggle-info">
+                  <div class="toggle-label">Email Verification</div>
+                  <div class="toggle-desc">Receive a code via email on new logins</div>
+                </div>
+                <label class="toggle"><input type="checkbox" checked/><span class="toggle-slider"></span></label>
+              </div>
+            </div>
+          </div>
+          <div class="save-bar">
+            <span class="save-bar-left" id="accountSaveStatus">Changes unsaved</span>
+            <div class="save-bar-right">
+              <button class="btn ghost" onclick="resetSection('account')"><i class="ti ti-refresh" style="font-size:15px"></i>Reset</button>
+              <button class="btn primary" onclick="saveSection('account')"><i class="ti ti-device-floppy" style="font-size:15px"></i>Save changes</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── NOTIFICATIONS ── -->
+        <div class="section-card" id="sec-notifications">
+          <div class="sc-header">
+            <div class="sc-icon amber"><i class="ti ti-bell"></i></div>
+            <div>
+              <div class="sc-title">Notification Preferences</div>
+              <div class="sc-desc">Choose what you want to be notified about</div>
+            </div>
+          </div>
+          <div class="sc-body">
+            <div style="font-size:13.5px;font-weight:600;margin-bottom:14px">In-App Notifications</div>
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <div class="toggle-label">New User Registrations</div>
+                <div class="toggle-desc">Notify when a new user joins the platform</div>
+              </div>
+              <label class="toggle"><input type="checkbox" checked/><span class="toggle-slider"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <div class="toggle-label">Inventory Low Stock Alerts</div>
+                <div class="toggle-desc">Alert when items fall below threshold</div>
+              </div>
+              <label class="toggle"><input type="checkbox" checked/><span class="toggle-slider"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <div class="toggle-label">Pharmacy Status Changes</div>
+                <div class="toggle-desc">Notify on pharmacy activation / blocking</div>
+              </div>
+              <label class="toggle"><input type="checkbox" checked/><span class="toggle-slider"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <div class="toggle-label">Nurse Shift Updates</div>
+                <div class="toggle-desc">Changes to nurse schedules and assignments</div>
+              </div>
+              <label class="toggle"><input type="checkbox"/><span class="toggle-slider"></span></label>
+            </div>
+            <div class="form-divider" style="margin:16px 0"></div>
+            <div style="font-size:13.5px;font-weight:600;margin-bottom:14px">Email Digest</div>
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <div class="toggle-label">Daily Summary Email</div>
+                <div class="toggle-desc">Receive a daily digest of all activity</div>
+              </div>
+              <label class="toggle"><input type="checkbox" checked/><span class="toggle-slider"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <div class="toggle-label">Weekly Reports</div>
+                <div class="toggle-desc">System-wide weekly performance reports</div>
+              </div>
+              <label class="toggle"><input type="checkbox" checked/><span class="toggle-slider"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <div class="toggle-label">Security Alerts</div>
+                <div class="toggle-desc">Immediate email on suspicious login attempts</div>
+              </div>
+              <label class="toggle"><input type="checkbox" checked/><span class="toggle-slider"></span></label>
+            </div>
+          </div>
+          <div class="save-bar">
+            <span class="save-bar-left" id="notificationsSaveStatus">All changes saved</span>
+            <div class="save-bar-right">
+              <button class="btn ghost" onclick="resetSection('notifications')"><i class="ti ti-refresh" style="font-size:15px"></i>Reset</button>
+              <button class="btn primary" onclick="saveSection('notifications')"><i class="ti ti-device-floppy" style="font-size:15px"></i>Save changes</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── APPEARANCE ── -->
+        <div class="section-card" id="sec-appearance">
+          <div class="sc-header">
+            <div class="sc-icon purple"><i class="ti ti-palette"></i></div>
+            <div>
+              <div class="sc-title">Appearance</div>
+              <div class="sc-desc">Customize how Medisync looks for you</div>
+            </div>
+          </div>
+          <div class="sc-body">
+            <div style="font-size:13.5px;font-weight:600;margin-bottom:14px">Theme Mode</div>
+            <div class="radio-group" id="themeGroup" style="margin-bottom:20px">
+              <div class="radio-item selected" data-val="light">
+                <input type="radio" name="theme" value="light" checked/>
+                <div class="radio-text">
+                  <div class="radio-title">Light</div>
+                  <div class="radio-subtitle">Clean white interface (default)</div>
+                </div>
+                <i class="ti ti-sun" style="font-size:18px;color:#d97706"></i>
+              </div>
+              <div class="radio-item" data-val="dark">
+                <input type="radio" name="theme" value="dark"/>
+                <div class="radio-text">
+                  <div class="radio-title">Dark</div>
+                  <div class="radio-subtitle">Easier on the eyes in low-light</div>
+                </div>
+                <i class="ti ti-moon" style="font-size:18px;color:#818cf8"></i>
+              </div>
+              <div class="radio-item" data-val="system">
+                <input type="radio" name="theme" value="system"/>
+                <div class="radio-text">
+                  <div class="radio-title">System</div>
+                  <div class="radio-subtitle">Follow your OS preference</div>
+                </div>
+                <i class="ti ti-device-laptop" style="font-size:18px;color:var(--text-muted)"></i>
+              </div>
+            </div>
+            <div class="form-divider" style="margin-bottom:20px"></div>
+            <div style="font-size:13.5px;font-weight:600;margin-bottom:8px">Accent Color</div>
+            <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px">Choose a primary color for buttons, links, and highlights</div>
+            <div class="color-palette" id="colorPalette">
+              <div class="color-swatch selected" style="background:#3b5bdb" data-color="#3b5bdb" title="Indigo (default)"></div>
+              <div class="color-swatch" style="background:#0891b2" data-color="#0891b2" title="Cyan"></div>
+              <div class="color-swatch" style="background:#16a34a" data-color="#16a34a" title="Green"></div>
+              <div class="color-swatch" style="background:#d97706" data-color="#d97706" title="Amber"></div>
+              <div class="color-swatch" style="background:#dc2626" data-color="#dc2626" title="Red"></div>
+              <div class="color-swatch" style="background:#7c3aed" data-color="#7c3aed" title="Purple"></div>
+              <div class="color-swatch" style="background:#db2777" data-color="#db2777" title="Pink"></div>
+              <div class="color-swatch" style="background:#0f172a" data-color="#0f172a" title="Slate"></div>
+            </div>
+            <div class="form-divider" style="margin:20px 0"></div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label">Font Size</label>
+                <select class="form-input form-select" id="fieldFontSize">
+                  <option>Small (13px)</option>
+                  <option selected>Default (14px)</option>
+                  <option>Large (15px)</option>
+                  <option>Extra Large (16px)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Sidebar Width</label>
+                <select class="form-input form-select" id="fieldSidebar">
+                  <option>Compact (200px)</option>
+                  <option selected>Default (240px)</option>
+                  <option>Wide (280px)</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-divider" style="margin:20px 0"></div>
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <div class="toggle-label">Reduce Motion</div>
+                <div class="toggle-desc">Minimize animations across the interface</div>
+              </div>
+              <label class="toggle"><input type="checkbox"/><span class="toggle-slider"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <div class="toggle-label">Compact Mode</div>
+                <div class="toggle-desc">Tighter spacing for information density</div>
+              </div>
+              <label class="toggle"><input type="checkbox"/><span class="toggle-slider"></span></label>
+            </div>
+          </div>
+          <div class="save-bar">
+            <span class="save-bar-left" id="appearanceSaveStatus">All changes saved</span>
+            <div class="save-bar-right">
+              <button class="btn ghost" onclick="resetSection('appearance')"><i class="ti ti-refresh" style="font-size:15px"></i>Reset</button>
+              <button class="btn primary" onclick="saveSection('appearance')"><i class="ti ti-device-floppy" style="font-size:15px"></i>Save changes</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── SYSTEM ── -->
+        <div class="section-card" id="sec-system">
+          <div class="sc-header">
+            <div class="sc-icon cyan"><i class="ti ti-server"></i></div>
+            <div>
+              <div class="sc-title">System Configuration</div>
+              <div class="sc-desc">Platform-wide settings and operational preferences</div>
+            </div>
+          </div>
+          <div class="sc-body">
+            <div style="font-size:13.5px;font-weight:600;margin-bottom:14px">General</div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label">Platform Name</label>
+                <input class="form-input" type="text" value="Medisync"/>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Support Email</label>
+                <input class="form-input" type="email" value="support@medisync.com"/>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Default Timezone</label>
+                <select class="form-input form-select">
+                  <option>UTC+0 — London</option>
+                  <option selected>UTC−5 — New York (EST)</option>
+                  <option>UTC−8 — Los Angeles (PST)</option>
+                  <option>UTC+5:30 — India (IST)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Date Format</label>
+                <select class="form-input form-select">
+                  <option selected>MM/DD/YYYY</option>
+                  <option>DD/MM/YYYY</option>
+                  <option>YYYY-MM-DD</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Language</label>
+                <select class="form-input form-select">
+                  <option selected>English (US)</option>
+                  <option>English (UK)</option>
+                  <option>Spanish</option>
+                  <option>French</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Session Timeout</label>
+                <select class="form-input form-select">
+                  <option>15 minutes</option>
+                  <option>30 minutes</option>
+                  <option selected>1 hour</option>
+                  <option>4 hours</option>
+                  <option>Never</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-divider" style="margin:20px 0"></div>
+            <div style="font-size:13.5px;font-weight:600;margin-bottom:14px">Maintenance &amp; Data</div>
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <div class="toggle-label">Maintenance Mode</div>
+                <div class="toggle-desc">Temporarily restrict access for non-admin users</div>
+              </div>
+              <label class="toggle"><input type="checkbox"/><span class="toggle-slider"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <div class="toggle-label">Automatic Daily Backups</div>
+                <div class="toggle-desc">Backup system data every day at midnight</div>
+              </div>
+              <label class="toggle"><input type="checkbox" checked/><span class="toggle-slider"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <div class="toggle-label">Audit Logging</div>
+                <div class="toggle-desc">Log all admin actions for compliance tracking</div>
+              </div>
+              <label class="toggle"><input type="checkbox" checked/><span class="toggle-slider"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <div class="toggle-label">Allow New Registrations</div>
+                <div class="toggle-desc">Let new users register on the platform</div>
+              </div>
+              <label class="toggle"><input type="checkbox" checked/><span class="toggle-slider"></span></label>
+            </div>
+          </div>
+          <div class="save-bar">
+            <span class="save-bar-left" id="systemSaveStatus">All changes saved</span>
+            <div class="save-bar-right">
+              <button class="btn ghost" onclick="resetSection('system')"><i class="ti ti-refresh" style="font-size:15px"></i>Reset</button>
+              <button class="btn primary" onclick="saveSection('system')"><i class="ti ti-device-floppy" style="font-size:15px"></i>Save changes</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── SESSIONS ── -->
+        <div class="section-card" id="sec-sessions">
+          <div class="sc-header">
+            <div class="sc-icon blue"><i class="ti ti-device-laptop"></i></div>
+            <div>
+              <div class="sc-title">Active Sessions</div>
+              <div class="sc-desc">Devices currently logged into your account</div>
+            </div>
+          </div>
+          <div class="sc-body">
+            <div class="session-item">
+              <div class="session-icon"><i class="ti ti-device-laptop"></i></div>
+              <div class="session-info">
+                <div class="session-name">MacBook Pro — Chrome 124</div>
+                <div class="session-meta">Kolkata, IN · 192.168.1.4 · Active now</div>
+              </div>
+              <span class="session-badge current">Current</span>
+            </div>
+            <div class="session-item">
+              <div class="session-icon"><i class="ti ti-device-mobile"></i></div>
+              <div class="session-info">
+                <div class="session-name">iPhone 15 — Safari Mobile</div>
+                <div class="session-meta">Kolkata, IN · 103.52.18.9 · 2 hours ago</div>
+              </div>
+              <button class="btn-sm danger" onclick="revokeSession(this,'iPhone 15')"><i class="ti ti-x" style="font-size:12px"></i>Revoke</button>
+            </div>
+            <div class="session-item">
+              <div class="session-icon"><i class="ti ti-device-desktop"></i></div>
+              <div class="session-info">
+                <div class="session-name">Windows PC — Edge 120</div>
+                <div class="session-meta">Mumbai, IN · 49.36.112.77 · 3 days ago</div>
+              </div>
+              <button class="btn-sm danger" onclick="revokeSession(this,'Windows PC')"><i class="ti ti-x" style="font-size:12px"></i>Revoke</button>
+            </div>
+            <div class="session-item">
+              <div class="session-icon"><i class="ti ti-device-tablet"></i></div>
+              <div class="session-info">
+                <div class="session-name">iPad Air — Firefox</div>
+                <div class="session-meta">Delhi, IN · 122.161.30.5 · 1 week ago</div>
+              </div>
+              <button class="btn-sm danger" onclick="revokeSession(this,'iPad Air')"><i class="ti ti-x" style="font-size:12px"></i>Revoke</button>
+            </div>
+          </div>
+          <div class="save-bar">
+            <span class="save-bar-left">4 active sessions</span>
+            <div class="save-bar-right">
+              <button class="btn danger" onclick="revokeAll()"><i class="ti ti-logout" style="font-size:15px"></i>Revoke all other sessions</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── DANGER ZONE ── -->
+        <div class="section-card" id="sec-danger">
+          <div class="sc-header">
+            <div class="sc-icon red"><i class="ti ti-alert-triangle"></i></div>
+            <div>
+              <div class="sc-title">Danger Zone</div>
+              <div class="sc-desc">Irreversible actions — proceed with extreme caution</div>
+            </div>
+          </div>
+          <div class="sc-body">
+            <div class="danger-item">
+              <div class="danger-info">
+                <div class="danger-title">Export All Data</div>
+                <div class="danger-desc">Download a full export of all platform data as JSON</div>
+              </div>
+              <button class="btn ghost" onclick="showToast('Preparing data export…','info')"><i class="ti ti-download" style="font-size:15px"></i>Export</button>
+            </div>
+            <div class="danger-item">
+              <div class="danger-info">
+                <div class="danger-title">Clear Audit Logs</div>
+                <div class="danger-desc">Permanently delete all audit log entries. This cannot be undone.</div>
+              </div>
+              <button class="btn danger" onclick="openDangerModal('clearLogs')"><i class="ti ti-trash" style="font-size:15px"></i>Clear Logs</button>
+            </div>
+            <div class="danger-item">
+              <div class="danger-info">
+                <div class="danger-title">Reset Platform Settings</div>
+                <div class="danger-desc">Restore all system settings to factory defaults</div>
+              </div>
+              <button class="btn danger" onclick="openDangerModal('resetSettings')"><i class="ti ti-refresh" style="font-size:15px"></i>Reset</button>
+            </div>
+            <div class="danger-item">
+              <div class="danger-info">
+                <div class="danger-title">Deactivate Account</div>
+                <div class="danger-desc">Disable this admin account. Access will be revoked immediately.</div>
+              </div>
+              <button class="btn danger" onclick="openDangerModal('deactivate')"><i class="ti ti-user-off" style="font-size:15px"></i>Deactivate</button>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /settings-main -->
+    </div><!-- /settings-layout -->
+  </div><!-- /content -->
+</main>
+
+<!-- DANGER MODAL -->
+<div class="modal-overlay" id="dangerModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="dangerModalTitle">Confirm Action</h3>
+      <button class="modal-close" onclick="closeDangerModal()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <p id="dangerModalBody">Are you sure you want to proceed? This action cannot be undone.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn ghost" onclick="closeDangerModal()">Cancel</button>
+      <button class="btn danger" id="dangerConfirmBtn">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ── DATE ──
+(function(){
+  const now = new Date();
+  const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('topbarDate').innerHTML =
+    `<strong>${days[now.getDay()]}</strong>, ${months[now.getMonth()]} ${now.getDate()} — ${now.getFullYear()}`;
+})();
+
+// ── SIDEBAR NAV ──
+document.querySelectorAll('.sn-item[data-section]').forEach(el => {
+  el.addEventListener('click', () => {
+    document.querySelectorAll('.sn-item').forEach(n => n.classList.remove('active'));
+    el.classList.add('active');
+    document.querySelectorAll('.section-card').forEach(s => s.classList.remove('visible'));
+    const target = document.getElementById('sec-' + el.dataset.section);
+    if (target) {
+      target.classList.add('visible');
+      target.scrollIntoView({ behavior:'smooth', block:'start' });
+    }
+  });
+});
+
+// ── PROFILE DROPDOWN ──
+const adminChipBtn = document.getElementById('adminChipBtn');
+const profileDropdown = document.getElementById('profileDropdown');
+adminChipBtn.addEventListener('click', e => {
+  e.stopPropagation();
+  profileDropdown.classList.toggle('open');
+});
+document.addEventListener('click', () => profileDropdown.classList.remove('open'));
+profileDropdown.addEventListener('click', e => e.stopPropagation());
+document.getElementById('dropdownLogout').addEventListener('click', () => {
+  if (confirm('Are you sure you want to sign out?')) {
+    showToast('Signing out…','info');
+    setTimeout(() => { document.body.style.transition='opacity .4s'; document.body.style.opacity='0'; }, 600);
+  }
+});
+
+// ── LOGOUT ──
+document.getElementById('logoutBtn').addEventListener('click', () => {
+  if (confirm('Are you sure you want to sign out?')) {
+    showToast('Signing out…','info');
+    setTimeout(() => { document.body.style.transition='opacity .4s'; document.body.style.opacity='0'; }, 600);
+  }
+});
+
+// ── AVATAR UPLOAD ──
+document.getElementById('avatarInput').addEventListener('change', function() {
+  const file = this.files[0];
+  if (!file) return;
+  if (file.size > 2 * 1024 * 1024) { showToast('Image must be under 2MB','warning'); return; }
+  const reader = new FileReader();
+  reader.onload = e => {
+    const disp = document.getElementById('avatarDisplay');
+    disp.innerHTML = `<img src="${e.target.result}" style="display:block"/>`;
+    showToast('Profile photo updated','success');
+  };
+  reader.readAsDataURL(file);
+});
+document.getElementById('removeAvatarBtn').addEventListener('click', () => {
+  document.getElementById('avatarDisplay').innerHTML = 'AD';
+  showToast('Profile photo removed','info');
+});
+
+// ── PASSWORD STRENGTH ──
+document.getElementById('fieldNewPwd').addEventListener('input', function() {
+  const v = this.value;
+  const checks = {
+    'pwd-len':   v.length >= 8,
+    'pwd-upper': /[A-Z]/.test(v),
+    'pwd-num':   /[0-9]/.test(v),
+    'pwd-sym':   /[^A-Za-z0-9]/.test(v),
+  };
+  Object.entries(checks).forEach(([id, pass]) => {
+    const el = document.getElementById(id);
+    el.style.color = pass ? 'var(--success)' : 'var(--text-muted)';
+    el.querySelector('i').className = pass ? 'ti ti-circle-check' : 'ti ti-circle';
+    el.querySelector('i').style.fontSize = '11px';
+  });
+});
+
+// ── THEME RADIO ──
+document.querySelectorAll('#themeGroup .radio-item').forEach(item => {
+  item.addEventListener('click', () => {
+    document.querySelectorAll('#themeGroup .radio-item').forEach(r => r.classList.remove('selected'));
+    item.classList.add('selected');
+    item.querySelector('input').checked = true;
+    showToast(`Theme set to ${item.dataset.val}`, 'success');
+  });
+});
+
+// ── COLOR PALETTE ──
+document.querySelectorAll('.color-swatch').forEach(sw => {
+  sw.addEventListener('click', () => {
+    document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('selected'));
+    sw.classList.add('selected');
+    document.documentElement.style.setProperty('--accent', sw.dataset.color);
+    // Update accent-light too
+    document.documentElement.style.setProperty('--accent-light', sw.dataset.color + '18');
+    showToast('Accent color updated','success');
+  });
+});
+
+// ── SAVE / RESET ──
+const saveStatusMap = {
+  profile:'profileSaveStatus',
+  account:'accountSaveStatus',
+  notifications:'notificationsSaveStatus',
+  appearance:'appearanceSaveStatus',
+  system:'systemSaveStatus',
+};
+function saveSection(section) {
+  const el = document.getElementById(saveStatusMap[section]);
+  if (el) { el.textContent = 'Saving…'; el.style.color = 'var(--accent)'; }
+  setTimeout(() => {
+    if (el) { el.textContent = 'All changes saved'; el.style.color = ''; }
+    showToast('Settings saved successfully', 'success');
+  }, 800);
+}
+function resetSection(section) {
+  const el = document.getElementById(saveStatusMap[section]);
+  if (el) { el.textContent = 'Changes discarded'; el.style.color = 'var(--warning)'; setTimeout(() => { el.textContent = 'All changes saved'; el.style.color = ''; }, 2000); }
+  showToast('Changes discarded', 'info');
+}
+
+// ── SESSIONS ──
+function revokeSession(btn, name) {
+  btn.closest('.session-item').style.transition = 'opacity .3s';
+  btn.closest('.session-item').style.opacity = '0';
+  setTimeout(() => btn.closest('.session-item').remove(), 300);
+  showToast(`Session revoked: ${name}`, 'warning');
+}
+function revokeAll() {
+  openDangerModal('revokeAll');
+}
+
+// ── DANGER MODAL ──
+let pendingAction = null;
+const dangerCopy = {
+  clearLogs:     { title:'Clear Audit Logs',          body:'This will permanently delete all audit log entries. This action cannot be undone.' },
+  resetSettings: { title:'Reset Platform Settings',   body:'All system settings will be restored to factory defaults. Your account data will not be affected.' },
+  deactivate:    { title:'Deactivate Account',         body:'Your admin account will be disabled immediately. You will be logged out and access will be revoked.' },
+  revokeAll:     { title:'Revoke All Other Sessions',  body:'All active sessions except your current one will be terminated immediately.' },
+};
+function openDangerModal(action) {
+  pendingAction = action;
+  const copy = dangerCopy[action] || { title:'Confirm', body:'Are you sure?' };
+  document.getElementById('dangerModalTitle').textContent = copy.title;
+  document.getElementById('dangerModalBody').textContent = copy.body;
+  document.getElementById('dangerModal').classList.add('open');
+}
+function closeDangerModal() {
+  document.getElementById('dangerModal').classList.remove('open');
+  pendingAction = null;
+}
+document.getElementById('dangerConfirmBtn').addEventListener('click', () => {
+  closeDangerModal();
+  const msgs = { clearLogs:'Audit logs cleared.', resetSettings:'Settings reset to defaults.', deactivate:'Account deactivated.', revokeAll:'All other sessions revoked.' };
+  showToast(msgs[pendingAction] || 'Action completed.', 'danger');
+});
+document.getElementById('dangerModal').addEventListener('click', e => {
+  if (e.target === document.getElementById('dangerModal')) closeDangerModal();
+});
+
+// ── ESC key ──
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeDangerModal();
+});
+
+// ── TOAST ──
+function showToast(msg, type='success') {
+  const icons = { success:'ti-circle-check', info:'ti-info-circle', warning:'ti-alert-triangle', danger:'ti-alert-circle' };
+  const c = document.getElementById('toastContainer');
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  t.innerHTML = `<i class="ti ${icons[type] || icons.info}"></i><span>${msg}</span>`;
+  c.appendChild(t);
+  setTimeout(() => {
+    t.style.animation = 'slideOut .25s ease forwards';
+    setTimeout(() => t.remove(), 250);
+  }, 3000);
+}
+</script>
+</body>
+</html>

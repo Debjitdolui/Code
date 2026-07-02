@@ -1,0 +1,126 @@
+SCHEMA DIAGRAM EXPLANATION
+==========================
+
+## 1. Authentication & User Management (6 tables)
+
+**roles** — Stores the 4 system roles: admin, pharmacy, nurse, customer.
+
+**users** — Central table. Every person on the platform (admin, pharmacy owner, nurse, customer) is a user. Connected to roles via role_id FK. Stores login credentials, status (active/blocked/deactivated), and timestamps.
+
+**user_addresses** — One user can have multiple addresses (1:N). Stores lat/long for distance calculation. is_default marks the primary address used for location-based search.
+
+**password_resets** — Tracks OTP-based password reset requests. One user can request multiple resets (1:N). expires_at ensures OTPs are time-limited. is_used prevents reuse.
+
+**user_sessions** — Manages login sessions. One user can have multiple active sessions (1:N). expires_at handles session timeout for security (US-013).
+
+**account_deactivations** — Logs when a user deactivates/reactivates their account (1:N). Keeps history so admin can monitor.
+
+---
+
+## 2. Pharmacy Module (4 tables)
+
+**pharmacies** — Registered by a user with role "pharmacy" (owner_id → users). Stores location (lat/long) for distance filtering. approval_status (pending/approved/rejected) ensures admin gates access. approved_by tracks which admin took action.
+
+**medicine_categories** — Lookup table for categories: Tablets, Syrups, Injections, Capsules, Ointments, Medical Equipment. One category → many medicines (1:N).
+
+**medicines** — The inventory. Each row is a specific medicine in a specific pharmacy. The UNIQUE(pharmacy_id, medicine_name) constraint prevents duplicate entries per pharmacy. Stores price, stock quantity, and expiry date. This is the core table your prescription search queries against.
+
+**inventory_logs** — Audit trail for every stock change (add, restock, sold, expired removal). Records quantity change and stock after. Used for admin reports and pharmacy dashboard analytics.
+
+---
+
+## 3. Nurse Module (3 tables)
+
+**nurses** — Extension of users table. 1:1 relationship — one user maps to exactly one nurse profile. Stores qualification, license, specialization. Has its own approval_status and availability_status (online/offline) for real-time availability.
+
+**nurse_services** — Only 3 fixed services: Home Injection, Wound Dressing, Vital Monitoring. This is a lookup table.
+
+**nurse_requests** — The booking table. A patient (patient_id → users) requests a specific nurse for a specific service. Tracks status flow: pending → accepted → in_progress → completed/cancelled. Stores address and health issue details.
+
+---
+
+## 4. Prescription Search (3 tables) — YOUR CORE FEATURE
+
+**prescription_searches** — Logs every time a customer searches. Stores their current location (lat/long) and max distance preference. This enables the "find pharmacies near me with all my medicines" feature.
+
+**prescription_search_items** — The list of medicines from the prescription (1:N). If a user enters 5 medicines, 5 rows are created here linked to one search.
+
+**prescription_search_results** — The output. For each pharmacy checked, stores:
+- total_price — sum of all medicine prices at that pharmacy
+- distance_km — how far the pharmacy is from the user
+- has_all_medicines — THE KEY BOOLEAN — TRUE only if that pharmacy has ALL the searched medicines in stock
+
+This is how the system answers: "Which nearby pharmacy has everything I need, and at what price?"
+
+---
+
+## 5. Reviews & Ratings (2 tables)
+
+**pharmacy_reviews** — Customers rate pharmacies (1-5 stars + text). UNIQUE(user_id, pharmacy_id) prevents duplicate reviews per user per pharmacy.
+
+**nurse_reviews** — Customers rate nurse service after completion. Linked to the specific request_id so you can only review a completed service. UNIQUE(user_id, nurse_id, request_id) prevents duplicate ratings for the same service.
+
+---
+
+## 6. Notifications (1 table)
+
+**notifications** — All system notifications land here. Types: approval, request, stock_alert, general, support. is_read flag for read/unread status. One user → many notifications (1:N).
+
+---
+
+## 7. Support (2 tables)
+
+**support_tickets** — User submits an issue with subject and description. Status flow: open → in_progress → resolved → closed.
+
+**support_responses** — Admin replies to tickets (1:N). responder_id tracks which admin responded.
+
+---
+
+## 8. Admin Logs (1 table)
+
+**admin_activity_logs** — Every admin action is recorded: what action, on which entity type (pharmacy/nurse/user), which entity ID, and details. This is the audit trail for US-021/022 requirements.
+
+---
+
+## RELATIONSHIP SUMMARY
+
+| Relationship               | Type | Meaning                                      |
+|---------------------------|------|----------------------------------------------|
+| users ↔ nurses            | 1:1  | One user account = one nurse profile         |
+| roles → users             | 1:N  | One role has many users                      |
+| users → pharmacies        | 1:N  | One user can own multiple pharmacies         |
+| users → user_addresses    | 1:N  | One user can have multiple addresses         |
+| users → sessions          | 1:N  | One user can have multiple active sessions   |
+| pharmacies → medicines    | 1:N  | One pharmacy stocks many medicines           |
+| categories → medicines    | 1:N  | One category has many medicines              |
+| medicines → inventory_logs| 1:N  | One medicine has many stock changes          |
+| nurses → nurse_requests   | 1:N  | One nurse gets many requests                 |
+| users → nurse_requests    | 1:N  | One patient makes many requests              |
+| nurse_services → requests | 1:N  | One service type has many requests           |
+| search → search_items     | 1:N  | One search has many medicines                |
+| search → search_results   | 1:N  | One search returns many pharmacy matches     |
+| pharmacies → search_results| 1:N | One pharmacy appears in many searches        |
+| support_tickets → responses| 1:N | One ticket gets many replies                 |
+
+---
+
+## HOW THE CORE FEATURE WORKS (Data Flow)
+
+Customer enters medicines from prescription
+        ↓
+prescription_searches (stores location + distance filter)
+        ↓
+prescription_search_items (stores each medicine name)
+        ↓
+System queries: medicines table WHERE medicine_name IN (search items)
+               AND pharmacy.approval_status = 'approved'
+               AND stock_quantity > 0
+               AND distance <= max_distance_km
+        ↓
+prescription_search_results (pharmacy_id, total_price, distance, has_all_medicines=TRUE/FALSE)
+        ↓
+Customer sees: pharmacies sorted by distance/price that have ALL medicines ✓
+
+---
+
+This schema covers all 25 user stories from the sprint.

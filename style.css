@@ -1,0 +1,421 @@
+
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:#f3f6fb;
+    color:#111;
+}
+
+/* =====================
+   MAIN LAYOUT
+===================== */
+
+.container{
+    display:flex;
+    min-height:100vh;
+}
+
+/* =====================
+   SIDEBAR
+===================== */
+
+.sidebar{
+    width:260px;
+    background:linear-gradient(180deg,#1877ff,#0052d4);
+    color:white;
+    padding:25px;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+}
+
+.logo{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:40px;
+}
+
+.logo i{
+    font-size:28px;
+}
+
+.sidebar ul{
+    list-style:none;
+}
+
+.sidebar ul li{
+    padding:14px 16px;
+    margin:10px 0;
+    border-radius:12px;
+    display:flex;
+    gap:12px;
+    align-items:center;
+    font-size:16px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.sidebar ul li:hover,
+.sidebar ul li.active{
+    background:white;
+    color:#1877ff;
+}
+
+.logout{
+    background:#1565ff;
+    border:none;
+    color:white;
+    padding:14px;
+    border-radius:12px;
+    font-size:16px;
+    cursor:pointer;
+}
+
+/* =====================
+   MAIN CONTENT
+===================== */
+
+.main{
+    flex:1;
+    padding:30px;
+}
+
+/* HEADER */
+
+.header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:25px;
+    flex-wrap:wrap;
+    gap:15px;
+}
+
+.icons{
+    display:flex;
+    gap:20px;
+    font-size:24px;
+    color:#444;
+}
+
+/* =====================
+   CARDS
+===================== */
+
+.cards{
+    display:flex;
+    gap:20px;
+    flex-wrap:wrap;
+    margin-bottom:25px;
+}
+
+.card{
+    background:white;
+    padding:20px;
+    border-radius:18px;
+    flex:1;
+    min-width:240px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    box-shadow:0 4px 12px rgba(0,0,0,0.08);
+}
+
+.card h3{
+    color:#2f6fff;
+    margin-bottom:6px;
+}
+
+.card h1{
+    font-size:40px;
+}
+
+.green h3{
+    color:#16a34a;
+}
+
+.card-icon{
+    font-size:28px;
+    background:#2f6fff;
+    color:white;
+    padding:16px;
+    border-radius:12px;
+}
+
+.green .card-icon{
+    background:#16a34a;
+}
+
+/* =====================
+   TABLE SECTION
+===================== */
+
+.table-box{
+    background:white;
+    border-radius:18px;
+    padding:20px;
+    box-shadow:0 4px 12px rgba(0,0,0,0.08);
+    overflow-x:auto;
+}
+
+/* TOP BAR */
+
+.top-bar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    flex-wrap:wrap;
+    margin-bottom:15px;
+}
+
+.actions{
+    display:flex;
+    gap:12px;
+    align-items:center;
+    flex-wrap:wrap;
+}
+
+/* SEARCH */
+
+.search-box{
+    display:flex;
+    align-items:center;
+    background:#f1f5f9;
+    padding:10px 12px;
+    border-radius:10px;
+}
+
+.search-box input{
+    border:none;
+    outline:none;
+    background:transparent;
+    margin-left:8px;
+}
+
+/* BUTTON */
+
+.add-btn{
+    background:#1877ff;
+    color:white;
+    border:none;
+    padding:10px 14px;
+    border-radius:10px;
+    cursor:pointer;
+}
+
+/* TABLE */
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    min-width:800px;
+}
+
+th,td{
+    padding:14px;
+    text-align:center;
+    border-bottom:1px solid #eee;
+}
+
+th{
+    background:#f4f7ff;
+}
+
+/* TAGS */
+
+.tag{
+    padding:6px 12px;
+    border-radius:8px;
+    font-size:13px;
+}
+
+.blue{
+    background:#e5efff;
+    color:#2563eb;
+}
+
+.purple{
+    background:#f2e7ff;
+    color:#7c3aed;
+}
+
+/* STATUS */
+
+.status{
+    padding:6px 12px;
+    border-radius:8px;
+    font-size:13px;
+}
+
+.stock{
+    background:#daf7e2;
+    color:#16a34a;
+}
+
+.low{
+    background:#fff1d6;
+    color:#f59e0b;
+}
+
+/* ACTION BUTTONS */
+
+.action-buttons{
+    display:flex;
+    justify-content:center;
+    gap:8px;
+}
+
+.edit-btn,
+.delete-btn{
+    border:none;
+    padding:8px 10px;
+    border-radius:8px;
+    cursor:pointer;
+    color:white;
+}
+
+.edit-btn{
+    background:#2563eb;
+}
+
+.delete-btn{
+    background:#dc2626;
+}
+
+/* =====================
+   MODAL
+===================== */
+
+.modal{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.4);
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+}
+
+.modal-content{
+    background:white;
+    width:100%;
+    max-width:500px;
+    border-radius:18px;
+    padding:25px;
+}
+
+.modal-header{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:20px;
+}
+
+.close-btn{
+    background:none;
+    border:none;
+    font-size:26px;
+    cursor:pointer;
+}
+
+/* FORM */
+
+.form-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:15px;
+}
+
+.form-group{
+    display:flex;
+    flex-direction:column;
+}
+
+.form-group label{
+    margin-bottom:6px;
+    font-weight:600;
+}
+
+input,select{
+    padding:12px;
+    border:1px solid #ddd;
+    border-radius:10px;
+    outline:none;
+}
+
+/* SAVE BUTTON */
+
+.save-btn{
+    margin-top:20px;
+    width:100%;
+    padding:12px;
+    background:#16a34a;
+    color:white;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+}
+
+/* =====================
+   RESPONSIVE DESIGN
+===================== */
+
+/* TABLET */
+@media (max-width: 768px){
+
+    .container{
+        flex-direction:column;
+    }
+
+    .sidebar{
+        width:100%;
+        flex-direction:row;
+        align-items:center;
+        justify-content:space-between;
+    }
+
+    .sidebar ul{
+        display:flex;
+        gap:10px;
+    }
+
+    .cards{
+        flex-direction:column;
+    }
+
+    table{
+        min-width:700px;
+    }
+
+    .form-grid{
+        grid-template-columns:1fr;
+    }
+}
+
+/* MOBILE */
+@media (max-width: 480px){
+
+    .main{
+        padding:15px;
+    }
+
+    .card h1{
+        font-size:32px;
+    }
+
+    .search-box input{
+        width:120px;
+    }
+
+    .header{
+        flex-direction:column;
+        align-items:flex-start;
+    }
+} 

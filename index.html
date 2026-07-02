@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Medisync Dashboard</title>
+
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Sidebar -->
+
+    <div class="sidebar">
+
+        <div>
+
+            <div class="logo">
+                <i class="fa-solid fa-capsules"></i>
+                <h2>Medisync</h2>
+            </div>
+
+            <ul>
+                <li class="active">
+                    <i class="fa-solid fa-house"></i>
+                    Dashboard
+                </li>
+            </ul>
+
+        </div>
+
+        <button class="logout">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            Logout
+        </button>
+
+    </div>
+
+    <!-- Main -->
+
+    <div class="main">
+
+        <!-- Header -->
+
+        <div class="header">
+
+            <h2>Pharmacy Dashboard</h2>
+
+            <div class="icons">
+                <i class="fa-regular fa-bell"></i>
+                <i class="fa-regular fa-circle-user"></i>
+            </div>
+
+        </div>
+
+        <!-- Cards -->
+
+        <div class="cards">
+
+            <div class="card">
+                <div>
+                    <h3>Total Medicines</h3>
+                    <h1 id="totalMedicine">4</h1>
+                </div>
+                <i class="fa-solid fa-file-medical card-icon"></i>
+            </div>
+
+            <div class="card green">
+                <div>
+                    <h3>Low Stock</h3>
+                    <h1 id="lowStock">1</h1>
+                </div>
+                <i class="fa-solid fa-arrow-down card-icon"></i>
+            </div>
+
+        </div>
+
+        <!-- Inventory Overview -->
+
+        <div class="table-box">
+
+            <div class="top-bar">
+
+                <h2>Inventory Overview</h2>
+
+                <div class="actions">
+
+                    <div class="search-box">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="searchInput" placeholder="Search medicine">
+                    </div>
+
+                    <button class="add-btn" onclick="openModal()">
+                        <i class="fa-solid fa-plus"></i>
+                        Add Medicine
+                    </button>
+
+                </div>
+
+            </div>
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Medicine</th>
+                        <th>Category</th>
+                        <th>Stock</th>
+                        <th>Price</th>
+                        <th>Expiry</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="medicineTable">
+
+                    <tr>
+                        <td>Paracetamol 500mg</td>
+                        <td><span class="tag blue">Pain Relief</span></td>
+                        <td>120</td>
+                        <td>₹15</td>
+                        <td>2027-05-10</td>
+                        <td><span class="status stock">In Stock</span></td>
+
+                        <td class="action-buttons">
+
+                            <button class="edit-btn" onclick="editMedicine(this)">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+
+                            <button class="delete-btn" onclick="deleteMedicine(this)">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>Amoxicillin 250mg</td>
+                        <td><span class="tag purple">Antibiotic</span></td>
+                        <td>35</td>
+                        <td>₹28</td>
+                        <td>2026-12-01</td>
+                        <td><span class="status low">Low Stock</span></td>
+
+                        <td class="action-buttons">
+
+                            <button class="edit-btn" onclick="editMedicine(this)">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+
+                            <button class="delete-btn" onclick="deleteMedicine(this)">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Modal -->
+
+<div class="modal" id="medicineModal">
+
+    <div class="modal-content">
+
+        <div class="modal-header">
+
+            <h2 id="modalTitle">Add Medicine</h2>
+
+            <button class="close-btn" onclick="closeModal()">
+                &times;
+            </button>
+
+        </div>
+
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label>Medicine Name</label>
+                <input type="text" id="medicineName">
+            </div>
+
+            <div class="form-group">
+                <label>Category</label>
+                <select id="medicineCategory">
+                    <option>Pain Relief</option>
+                    <option>Antibiotic</option>
+                    <option>Antihistamine</option>
+                    <option>Gastric</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Stock</label>
+                <input type="number" id="medicineStock">
+            </div>
+
+            <div class="form-group">
+                <label>Price</label>
+                <input type="number" id="medicinePrice">
+            </div>
+
+        </div>
+
+        <button class="save-btn" onclick="saveMedicine()">
+            Save Medicine
+        </button>
+
+    </div>
+
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>

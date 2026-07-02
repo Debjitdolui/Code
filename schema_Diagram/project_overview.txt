@@ -1,0 +1,51 @@
+PROJECT OVERVIEW - Prescription Fulfillment & Pharmacy Aggregator Platform
+==========================================================================
+
+CORE PROBLEM:
+When a doctor gives a prescription with multiple medicines, there's no guarantee
+a single pharmacy has ALL of them in stock. Users end up hopping between shops.
+This platform solves this by showing which pharmacies have the COMPLETE SET of
+prescribed medicines available — so the user can go to one place and get everything.
+
+KEY FEATURES:
+1. Prescription-based pharmacy search – User searches multiple medicines at once,
+   system returns pharmacies that have the complete set in stock.
+2. Location-aware suggestions – Results filtered/sorted by distance from user's
+   current location to find the nearest pharmacy with everything.
+3. Price comparison – Compare total cost across pharmacies with full availability.
+4. Nurse services – Limited to 3 specific service types (home healthcare support).
+5. Pharmacy management – Pharmacies register, manage inventory, get admin approved.
+6. Admin oversight – Approvals, activity logs, monitoring, reports.
+
+ROLES:
+- Admin: Manages approvals, monitors users, generates reports, controls access.
+- Pharmacy Owner: Registers pharmacy, manages medicine inventory, views dashboard.
+- Nurse: Registers, sets availability, receives patient requests (3 services only).
+- Customer/Patient: Searches medicines, compares prices, requests nurse services.
+
+USER FLOW (Customer):
+1. Got a prescription → enters/searches the list of medicines
+2. System checks which pharmacies have ALL of them in stock
+3. Results filtered by distance from user's location
+4. User compares prices across matching pharmacies
+5. Optionally requests nurse service for home care
+
+USER FLOW (Pharmacy):
+1. Registers → waits for admin approval
+2. Manages inventory (add medicines, update stock/price)
+
+USER FLOW (Admin):
+1. Approves/rejects pharmacies and nurses
+2. Views logs, dashboards, reports
+
+MODULES:
+- Authentication & Security (Registration, Login, Password Reset, Deactivation)
+- Role-based Access Control (Admin, Pharmacy, Nurse, Customer)
+- Pharmacy Management (Registration, Approval, Inventory, Dashboard, Categories)
+- Nurse Management (Registration, Approval, Availability, Request Handling, Ratings)
+- Customer Features (Prescription Search, Price Comparison, Location Filter, Reviews)
+- Admin Panel (Dashboard Analytics, Reports PDF/Excel, User Monitoring, Logs)
+- Support & Notifications (Contact/Support Tickets, Real-time Notifications)
+
+TOTAL USER STORIES: 25
+ESTIMATED EFFORT: ~167 Hours
