@@ -15,7 +15,8 @@ import { Nurse, NurseService } from '../../../core/models';
 })
 export class NurseBookingComponent implements OnInit {
   services: NurseService[] = [];
-  nurses: Nurse[] = [];
+  allNurses: Nurse[] = [];
+  filteredNurses: Nurse[] = [];
   selectedService: NurseService | null = null;
   showBookingModal = false;
   selectedNurse: Nurse | null = null;
@@ -27,6 +28,14 @@ export class NurseBookingComponent implements OnInit {
   bookingTime = '';
   isBooking = false;
   bookingSuccess = false;
+  minBookingDate = '';
+
+  // Service → Specialization mapping for filtering
+  private serviceSpecMap: { [key: string]: string[] } = {
+    'Home Injection': ['Home Care', 'IV Therapy'],
+    'Wound Dressing': ['Wound Care', 'Home Care'],
+    'Vital Monitoring': ['Elderly Care', 'Home Care']
+  };
 
   constructor(
     private nurseService: NurseApiService,
@@ -35,16 +44,63 @@ export class NurseBookingComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    // Set minimum booking date to tomorrow
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    this.minBookingDate = tomorrow.toISOString().split('T')[0];
+
     this.nurseService.getServices().subscribe(s => this.services = s);
-    this.nurseService.getAvailableNurses().subscribe(n => this.nurses = n);
+    this.nurseService.getAvailableNurses().subscribe(n => {
+      this.allNurses = n;
+      this.filteredNurses = [...n];
+    });
   }
 
   selectService(service: NurseService): void {
-    this.selectedService = service;
+    if (this.selectedService?.serviceId === service.serviceId) {
+      // Deselect if clicking same service
+      this.selectedService = null;
+      this.filteredNurses = [...this.allNurses];
+    } else {
+      this.selectedService = service;
+      this.filterNursesByService(service);
+    }
+  }
+
+  clearServiceFilter(): void {
+    this.selectedService = null;
+    this.filteredNurses = [...this.allNurses];
+  }
+
+  private filterNursesByService(service: NurseService): void {
+    const matchingSpecs = this.serviceSpecMap[service.serviceName] || [];
+
+    if (matchingSpecs.length === 0) {
+      // No mapping found, show all
+      this.filteredNurses = [...this.allNurses];
+      return;
+    }
+
+    this.filteredNurses = this.allNurses.filter(nurse =>
+      matchingSpecs.some(spec =>
+        nurse.specialization.toLowerCase().includes(spec.toLowerCase())
+      )
+    );
+
+    // If no nurses match, show all (better UX than empty)
+    if (this.filteredNurses.length === 0) {
+      this.filteredNurses = [...this.allNurses];
+    }
   }
 
   getNurseRating(nurseId: number): { average: number; total: number } {
     return this.reviewService.getNurseRating(nurseId);
+  }
+
+  getDistance(nurseId: number): string {
+    // Mock distances based on nurse ID
+    const distances = [1.2, 2.1, 3.4, 1.8, 2.7];
+    return distances[nurseId % distances.length].toFixed(1);
   }
 
   openBooking(nurse: Nurse): void {
@@ -85,7 +141,7 @@ export class NurseBookingComponent implements OnInit {
   }
 
   getServiceIcon(index: number): string {
-    const icons = ['ti-vaccine', 'ti-droplet', 'ti-home-heart'];
-    return icons[index] || 'ti-heartbeat';
+    const icons = ['ti-vaccine', 'ti-bandage', 'ti-heartbeat'];
+    return icons[index] || 'ti-stethoscope';
   }
 }

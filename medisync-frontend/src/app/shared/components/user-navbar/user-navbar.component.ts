@@ -3,12 +3,13 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { NotificationService } from '../../../core/services/notification.service';
+import { NotificationPanelComponent } from '../notification-panel/notification-panel.component';
 import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-user-navbar',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, NotificationPanelComponent],
   templateUrl: './user-navbar.component.html',
   styleUrl: './user-navbar.component.scss'
 })

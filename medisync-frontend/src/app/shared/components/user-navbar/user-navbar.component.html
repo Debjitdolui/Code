@@ -14,27 +14,34 @@
     </ul>
 
     <div class="navbar-actions">
-      <button class="icon-btn" (click)="toggleNotifications()">
-        <i class="ti ti-bell"></i>
-        <span class="badge" *ngIf="unreadCount > 0">{{ unreadCount }}</span>
-      </button>
-
-      <button class="profile-btn" (click)="toggleProfileMenu()">
-        <i class="ti ti-user-circle"></i>
-      </button>
-
-      <!-- Profile Dropdown -->
-      <div class="profile-dropdown" *ngIf="showProfileMenu">
-        <a routerLink="/user/profile" class="dropdown-item" (click)="closeDropdowns()">
-          <i class="ti ti-user"></i> My Profile
-        </a>
-        <a routerLink="/user/profile" fragment="bookings" class="dropdown-item" (click)="closeDropdowns()">
-          <i class="ti ti-calendar"></i> My Bookings
-        </a>
-        <div class="dropdown-divider"></div>
-        <button class="dropdown-item danger" (click)="logout()">
-          <i class="ti ti-logout"></i> Logout
+      <div class="notif-wrapper">
+        <button class="icon-btn" (click)="toggleNotifications()">
+          <i class="ti ti-bell"></i>
+          <span class="badge" *ngIf="unreadCount > 0">{{ unreadCount }}</span>
         </button>
+        <div class="notif-dropdown" *ngIf="showNotifications">
+          <app-notification-panel (close)="showNotifications = false"></app-notification-panel>
+        </div>
+      </div>
+
+      <div class="profile-wrapper">
+        <button class="profile-btn" (click)="toggleProfileMenu()">
+          <i class="ti ti-user-circle"></i>
+        </button>
+
+        <!-- Profile Dropdown -->
+        <div class="profile-dropdown" *ngIf="showProfileMenu">
+          <a routerLink="/user/profile" class="dropdown-item" (click)="closeDropdowns()">
+            <i class="ti ti-user"></i> My Profile
+          </a>
+          <a routerLink="/user/profile" fragment="bookings" class="dropdown-item" (click)="closeDropdowns()">
+            <i class="ti ti-calendar"></i> My Bookings
+          </a>
+          <div class="dropdown-divider"></div>
+          <button class="dropdown-item danger" (click)="logout()">
+            <i class="ti ti-logout"></i> Logout
+          </button>
+        </div>
       </div>
     </div>
   </div>
