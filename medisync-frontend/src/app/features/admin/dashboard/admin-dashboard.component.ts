@@ -1,60 +1,57 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { AdminService } from '../../../core/services/admin.service';
+import { AdminDashboard, AdminActivityLog } from '../../../core/models';
 
 @Component({
   selector: 'app-admin-dashboard',
   standalone: true,
   imports: [CommonModule],
-  template: `
-    <div class="placeholder-page">
-      <div class="placeholder-card">
-        <div class="placeholder-icon">
-          <i class="ti ti-dashboard"></i>
-        </div>
-        <h1>Admin Dashboard</h1>
-        <p>This page will be built in Sprint 5</p>
-        <span class="role-badge">Role: Admin</span>
-      </div>
-    </div>
-  `,
-  styles: [`
-    .placeholder-page {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 60vh;
-    }
-    .placeholder-card {
-      text-align: center;
-      padding: 48px;
-      background: #ffffff;
-      border-radius: 14px;
-      border: 1px solid #e8eaf0;
-      box-shadow: 0 1px 3px rgba(15,23,42,0.07);
-    }
-    .placeholder-icon {
-      width: 64px;
-      height: 64px;
-      border-radius: 16px;
-      background: #e8f0fe;
-      color: #1a73e8;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 0 auto 16px;
-      font-size: 28px;
-    }
-    h1 { font-size: 22px; font-weight: 700; color: #0f172a; margin-bottom: 8px; }
-    p { font-size: 14px; color: #64748b; margin-bottom: 16px; }
-    .role-badge {
-      display: inline-block;
-      padding: 4px 12px;
-      background: #e8f0fe;
-      color: #1a73e8;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 600;
-    }
-  `]
+  templateUrl: './admin-dashboard.component.html',
+  styleUrl: './admin-dashboard.component.scss'
 })
-export class AdminDashboardComponent {}
+export class AdminDashboardComponent implements OnInit {
+  dashboard: AdminDashboard | null = null;
+  recentLogs: AdminActivityLog[] = [];
+  pendingNurseCount = 0;
+
+  constructor(private adminService: AdminService) {}
+
+  ngOnInit(): void {
+    this.adminService.getDashboard().subscribe(data => { this.dashboard = data; });
+    this.adminService.getLogs().subscribe(logs => { this.recentLogs = logs.slice(0, 5); });
+  }
+
+  getLogIcon(action: string): string {
+    switch (action) {
+      case 'PHARMACY_APPROVED': return 'ti-building-store';
+      case 'NURSE_APPROVED': return 'ti-nurse';
+      case 'BLOCK_USER': return 'ti-user-off';
+      case 'UNBLOCK_USER': return 'ti-user-check';
+      default: return 'ti-activity';
+    }
+  }
+
+  getLogIconClass(action: string): string {
+    switch (action) {
+      case 'PHARMACY_APPROVED': return 'green';
+      case 'NURSE_APPROVED': return 'blue';
+      case 'BLOCK_USER': return 'red';
+      case 'UNBLOCK_USER': return 'green';
+      default: return 'orange';
+    }
+  }
+
+  formatTime(dateStr: string): string {
+    if (!dateStr) return '';
+    const date = new Date(dateStr);
+    const now = new Date();
+    const diffMs = now.getTime() - date.getTime();
+    const diffMins = Math.floor(diffMs / 60000);
+    if (diffMins < 1) return 'Just now';
+    if (diffMins < 60) return diffMins + 'm ago';
+    const diffHours = Math.floor(diffMins / 60);
+    if (diffHours < 24) return diffHours + 'h ago';
+    return Math.floor(diffHours / 24) + 'd ago';
+  }
+}

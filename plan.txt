@@ -1187,22 +1187,24 @@ SPRINT 3 (Days 7-10): User Dashboard ✅ COMPLETED
   [x] 19. Build Help & Support page (categories + FAQ accordion)
   [x] 20. Build User Profile page (4 tabs: profile/addresses/bookings/security)
 
-SPRINT 4 (Days 11-13): Pharmacy & Nurse Panels
-  [ ] 21. Build AdminSidebar component (reusable for pharmacy/nurse/admin)
-  [ ] 22. Build Pharmacy Dashboard
-  [ ] 23. Build Inventory Management (table + add/edit/delete/stock modals)
-  [ ] 24. Build Pharmacy Settings
-  [ ] 25. Build Nurse Dashboard
-  [ ] 26. Build Nurse Requests page (with status update actions)
-  [ ] 27. Build Nurse Availability toggle
+SPRINT 4 (Days 11-13): Pharmacy & Nurse Panels ✅ COMPLETED
+  [x] 21. Redesigned AdminLayout + AdminSidebar to light theme (inline template)
+  [x] 22. Build Pharmacy Dashboard (metric cards, activity, quick actions, low stock table)
+  [x] 23. Build Inventory Management (table + search/filter + add/edit/delete/stock modals)
+  [x] 24. Build Pharmacy Settings (profile form, account settings, notification prefs)
+  [x] 25. Build Nurse Dashboard (welcome + status toggle, stats, recent requests, quick info)
+  [x] 26. Build Nurse Requests page (tab filters, request cards, accept/reject/complete)
+  [x] 27. Build Nurse Availability (big toggle, how-it-works, schedule preview)
+  NOTE: Routes restructured - public pages now have explicit paths (/home, /login, etc)
+        AdminLayout uses inline template to avoid external file loading issues
 
-SPRINT 5 (Days 14-16): Admin Panel
-  [ ] 28. Build Admin Dashboard with metric cards
-  [ ] 29. Build Pharmacy Approvals (table + approve/reject actions)
-  [ ] 30. Build Nurse Approvals (table + approve/reject actions)
-  [ ] 31. Build User Management (table + block/unblock)
-  [ ] 32. Build Reports page
-  [ ] 33. Build Activity Logs page
+SPRINT 5 (Days 14-16): Admin Panel ✅ COMPLETED
+  [x] 28. Build Admin Dashboard (4 metric cards, pending approvals, recent activity)
+  [x] 29. Build Pharmacy Approvals (tab filters, table, approve/reject actions)
+  [x] 30. Build Nurse Approvals (tab filters, table, approve/reject actions)
+  [x] 31. Build User Management (search + role/status filters, table, block/unblock)
+  [x] 32. Build Reports page (summary stats, pharmacy/nurse breakdown bars)
+  [x] 33. Build Activity Logs page (action filter, table with badges + timestamps)
 
 SPRINT 6 (Days 17-18): Polish & Testing
   [ ] 34. Add loading spinners to all API calls
