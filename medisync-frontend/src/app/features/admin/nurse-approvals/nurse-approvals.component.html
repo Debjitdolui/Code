@@ -32,7 +32,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let n of filteredNurses">
+          <tr *ngFor="let n of paginatedNurses">
             <td class="name-cell">{{ n.fullName }}</td>
             <td class="email-cell">{{ n.email }}</td>
             <td>{{ n.phone }}</td>
@@ -56,4 +56,11 @@
       </table>
     </div>
   </div>
+  <app-pagination
+    [totalItems]="filteredNurses.length"
+    [pageSize]="pageSize"
+    [currentPage]="currentPage"
+    (pageChange)="onPageChange($event)"
+    (pageSizeChange)="onPageSizeChange($event)">
+  </app-pagination>
 </div>

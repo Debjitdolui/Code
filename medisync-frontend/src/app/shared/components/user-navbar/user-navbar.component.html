@@ -5,12 +5,12 @@
       <span>MediSync</span>
     </a>
 
-    <ul class="navbar-links">
-      <li><a routerLink="/user/dashboard" routerLinkActive="active">Dashboard</a></li>
-      <li><a routerLink="/user/medicine-search" routerLinkActive="active">Medicine Search</a></li>
-      <li><a routerLink="/user/nurse-booking" routerLinkActive="active">Nurse Booking</a></li>
-      <li><a routerLink="/user/feedback" routerLinkActive="active">Feedback / Rating</a></li>
-      <li><a routerLink="/user/support" routerLinkActive="active">Help & Support</a></li>
+    <ul class="navbar-links" [class.active]="mobileMenuOpen">
+      <li><a routerLink="/user/dashboard" routerLinkActive="active" (click)="closeMobile()">Dashboard</a></li>
+      <li><a routerLink="/user/medicine-search" routerLinkActive="active" (click)="closeMobile()">Medicine Search</a></li>
+      <li><a routerLink="/user/nurse-booking" routerLinkActive="active" (click)="closeMobile()">Nurse Booking</a></li>
+      <li><a routerLink="/user/feedback" routerLinkActive="active" (click)="closeMobile()">Feedback / Rating</a></li>
+      <li><a routerLink="/user/support" routerLinkActive="active" (click)="closeMobile()">Help & Support</a></li>
     </ul>
 
     <div class="navbar-actions">
@@ -43,6 +43,10 @@
           </button>
         </div>
       </div>
+
+      <button class="navbar-toggle" (click)="toggleMobile()">
+        <i class="ti" [ngClass]="mobileMenuOpen ? 'ti-x' : 'ti-menu-2'"></i>
+      </button>
     </div>
   </div>
 </nav>

@@ -33,6 +33,7 @@ export const routes: Routes = [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
       { path: 'dashboard', loadComponent: () => import('./features/pharmacy/dashboard/pharmacy-dashboard.component').then(m => m.PharmacyDashboardComponent) },
       { path: 'inventory', loadComponent: () => import('./features/pharmacy/inventory/inventory.component').then(m => m.InventoryComponent) },
+      { path: 'reviews', loadComponent: () => import('./features/pharmacy/reviews/pharmacy-reviews.component').then(m => m.PharmacyReviewsComponent) },
       { path: 'settings', loadComponent: () => import('./features/pharmacy/settings/settings.component').then(m => m.SettingsComponent) },
     ]
   },
@@ -47,6 +48,7 @@ export const routes: Routes = [
       { path: 'dashboard', loadComponent: () => import('./features/nurse-panel/dashboard/nurse-dashboard.component').then(m => m.NurseDashboardComponent) },
       { path: 'requests', loadComponent: () => import('./features/nurse-panel/requests/nurse-requests.component').then(m => m.NurseRequestsComponent) },
       { path: 'availability', loadComponent: () => import('./features/nurse-panel/availability/availability.component').then(m => m.AvailabilityComponent) },
+      { path: 'settings', loadComponent: () => import('./features/nurse-panel/settings/nurse-settings.component').then(m => m.NurseSettingsComponent) },
     ]
   },
 

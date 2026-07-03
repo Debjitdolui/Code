@@ -185,7 +185,7 @@
           <span class="results-count">{{ filteredResults.length }} pharmacies found</span>
         </div>
         <div class="results-list">
-          <div *ngFor="let medicine of filteredResults" class="result-card" (click)="openPharmacyDetail(medicine)">
+          <div *ngFor="let medicine of paginatedResults" class="result-card" (click)="openPharmacyDetail(medicine)">
             <div class="result-left">
               <div class="pharmacy-icon">
                 <i class="ti ti-pill"></i>
@@ -224,6 +224,13 @@
             <p>Try adjusting your filters or search for a different medicine.</p>
           </div>
         </div>
+        <app-pagination
+          [totalItems]="filteredResults.length"
+          [pageSize]="pageSize"
+          [currentPage]="currentPage"
+          (pageChange)="onPageChange($event)"
+          (pageSizeChange)="onPageSizeChange($event)">
+        </app-pagination>
       </div>
     </main>
   </div>

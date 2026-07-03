@@ -28,7 +28,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let log of filteredLogs">
+          <tr *ngFor="let log of paginatedLogs">
             <td class="admin-cell">
               <div class="admin-avatar"><i class="ti ti-user-shield"></i></div>
               {{ log.admin?.username || 'System' }}
@@ -45,4 +45,11 @@
       </table>
     </div>
   </div>
+  <app-pagination
+    [totalItems]="filteredLogs.length"
+    [pageSize]="pageSize"
+    [currentPage]="currentPage"
+    (pageChange)="onPageChange($event)"
+    (pageSizeChange)="onPageSizeChange($event)">
+  </app-pagination>
 </div>

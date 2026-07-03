@@ -3,17 +3,21 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AdminService } from '../../../core/services/admin.service';
 import { AdminActivityLog } from '../../../core/models';
+import { PaginationComponent } from '../../../shared/components/pagination/pagination.component';
 
 @Component({
   selector: 'app-activity-logs',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, PaginationComponent],
   templateUrl: './activity-logs.component.html',
   styleUrl: './activity-logs.component.scss'
 })
 export class ActivityLogsComponent implements OnInit {
   logs: AdminActivityLog[] = [];
   actionFilter = 'all';
+
+  currentPage = 1;
+  pageSize = 10;
 
   constructor(private adminService: AdminService) {}
 
@@ -24,6 +28,20 @@ export class ActivityLogsComponent implements OnInit {
   get filteredLogs(): AdminActivityLog[] {
     if (this.actionFilter === 'all') return this.logs;
     return this.logs.filter(l => l.action === this.actionFilter);
+  }
+
+  get paginatedLogs() {
+    const start = (this.currentPage - 1) * this.pageSize;
+    return this.filteredLogs.slice(start, start + this.pageSize);
+  }
+
+  onPageChange(page: number) {
+    this.currentPage = page;
+  }
+
+  onPageSizeChange(size: number) {
+    this.pageSize = size;
+    this.currentPage = 1;
   }
 
   getActionClass(action: string): string {

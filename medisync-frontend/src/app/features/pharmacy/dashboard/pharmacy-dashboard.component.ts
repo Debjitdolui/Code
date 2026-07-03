@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { PharmacyService } from '../../../core/services/pharmacy.service';
 import { MedicineService } from '../../../core/services/medicine.service';
+import { ReviewService } from '../../../core/services/review.service';
 import { Medicine } from '../../../core/models';
 
 interface ActivityItem {
@@ -25,13 +26,17 @@ export class PharmacyDashboardComponent implements OnInit {
   totalMedicines = 0;
   totalStock = 0;
   lowStockCount = 0;
-  expiringSoonCount = 0;
+  averageRating = '0.0';
+  totalReviews = 0;
   lowStockMedicines: Medicine[] = [];
   recentActivity: ActivityItem[] = [];
 
+  private pharmacyId = 1;
+
   constructor(
     private pharmacyService: PharmacyService,
-    private medicineService: MedicineService
+    private medicineService: MedicineService,
+    private reviewService: ReviewService
   ) {}
 
   ngOnInit(): void {
@@ -48,21 +53,20 @@ export class PharmacyDashboardComponent implements OnInit {
   private loadDashboard(): void {
     this.pharmacyService.getDashboard().subscribe(dashboard => {
       this.pharmacyName = dashboard.pharmacy.pharmacyName;
-      const pharmacyId = dashboard.pharmacy.pharmacyId;
+      this.pharmacyId = dashboard.pharmacy.pharmacyId;
 
-      this.medicineService.getMedicinesByPharmacy(pharmacyId).subscribe(medicines => {
+      // Load rating
+      const rating = this.reviewService.getPharmacyRating(this.pharmacyId);
+      this.averageRating = rating.average.toFixed(1);
+      this.totalReviews = rating.total;
+
+      this.medicineService.getMedicinesByPharmacy(this.pharmacyId).subscribe(medicines => {
         this.totalMedicines = medicines.length;
         this.totalStock = medicines.reduce((sum, m) => sum + m.stockQuantity, 0);
 
         const lowStock = medicines.filter(m => m.stockQuantity < 10);
         this.lowStockCount = lowStock.length;
         this.lowStockMedicines = lowStock.slice(0, 5);
-
-        const thirtyDaysFromNow = new Date();
-        thirtyDaysFromNow.setDate(thirtyDaysFromNow.getDate() + 30);
-        this.expiringSoonCount = medicines.filter(m =>
-          new Date(m.expiryDate) <= thirtyDaysFromNow
-        ).length;
 
         this.generateRecentActivity(medicines);
       });

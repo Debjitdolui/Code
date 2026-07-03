@@ -32,7 +32,7 @@
 
   <!-- Request Cards -->
   <div class="requests-list">
-    <div class="request-card" *ngFor="let req of filteredRequests">
+    <div class="request-card" *ngFor="let req of paginatedRequests">
       <div class="request-top">
         <div class="request-left">
           <div class="patient-avatar">
@@ -99,4 +99,12 @@
       <p>{{ getEmptyMessage() }}</p>
     </div>
   </div>
+
+  <app-pagination
+    [totalItems]="filteredRequests.length"
+    [pageSize]="pageSize"
+    [currentPage]="currentPage"
+    (pageChange)="onPageChange($event)"
+    (pageSizeChange)="onPageSizeChange($event)">
+  </app-pagination>
 </div>

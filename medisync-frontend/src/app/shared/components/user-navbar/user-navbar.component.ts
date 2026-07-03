@@ -17,6 +17,7 @@ export class UserNavbarComponent implements OnInit {
   unreadCount = 0;
   showNotifications = false;
   showProfileMenu = false;
+  mobileMenuOpen = false;
   userName = '';
 
   constructor(
@@ -43,9 +44,18 @@ export class UserNavbarComponent implements OnInit {
     this.showNotifications = false;
   }
 
+  toggleMobile(): void {
+    this.mobileMenuOpen = !this.mobileMenuOpen;
+  }
+
+  closeMobile(): void {
+    this.mobileMenuOpen = false;
+  }
+
   closeDropdowns(): void {
     this.showNotifications = false;
     this.showProfileMenu = false;
+    this.mobileMenuOpen = false;
   }
 
   logout(): void {

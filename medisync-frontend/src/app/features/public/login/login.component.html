@@ -44,34 +44,38 @@
           {{ errorMessage }}
         </div>
 
-        <form (ngSubmit)="onSubmit()">
+        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
           <div class="form-group">
             <label class="form-label">Email</label>
-            <div class="input-wrapper">
+            <div class="input-wrapper" [class.invalid]="submitted && f['email'].errors">
               <i class="ti ti-mail"></i>
               <input type="email"
                      class="form-input"
                      placeholder="Enter Your Email"
-                     [(ngModel)]="email"
-                     name="email"
-                     required>
+                     formControlName="email">
             </div>
+            <span class="field-error" *ngIf="submitted && f['email'].errors">
+              <span *ngIf="f['email'].errors['required']">Email is required</span>
+              <span *ngIf="f['email'].errors['email']">Please enter a valid email</span>
+            </span>
           </div>
 
           <div class="form-group">
             <label class="form-label">Password</label>
-            <div class="input-wrapper">
+            <div class="input-wrapper" [class.invalid]="submitted && f['password'].errors">
               <i class="ti ti-lock"></i>
               <input [type]="showPassword ? 'text' : 'password'"
                      class="form-input"
                      placeholder="Enter Your Password"
-                     [(ngModel)]="password"
-                     name="password"
-                     required>
+                     formControlName="password">
               <button type="button" class="toggle-password" (click)="togglePassword()">
                 <i class="ti" [class.ti-eye]="!showPassword" [class.ti-eye-off]="showPassword"></i>
               </button>
             </div>
+            <span class="field-error" *ngIf="submitted && f['password'].errors">
+              <span *ngIf="f['password'].errors['required']">Password is required</span>
+              <span *ngIf="f['password'].errors['minlength']">Password must be at least 6 characters</span>
+            </span>
             <a routerLink="/forgot-password" class="forgot-link">Forgot Password?</a>
           </div>
 

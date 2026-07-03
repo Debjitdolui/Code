@@ -4,15 +4,33 @@ import { FormsModule } from '@angular/forms';
 import { MedicineService } from '../../../core/services/medicine.service';
 import { PharmacyService } from '../../../core/services/pharmacy.service';
 import { Medicine, MedicineCategory, MedicineRequest } from '../../../core/models';
+import { PaginationComponent } from '../../../shared/components/pagination/pagination.component';
 
 @Component({
   selector: 'app-inventory',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, PaginationComponent],
   templateUrl: './inventory.component.html',
   styleUrl: './inventory.component.scss'
 })
 export class InventoryComponent implements OnInit {
+  currentPage = 1;
+  pageSize = 10;
+
+  get paginatedMedicines() {
+    const start = (this.currentPage - 1) * this.pageSize;
+    return this.filteredMedicines.slice(start, start + this.pageSize);
+  }
+
+  onPageChange(page: number) {
+    this.currentPage = page;
+  }
+
+  onPageSizeChange(size: number) {
+    this.pageSize = size;
+    this.currentPage = 1;
+  }
+
   medicines: Medicine[] = [];
   filteredMedicines: Medicine[] = [];
   categories: MedicineCategory[] = [];
@@ -103,6 +121,7 @@ export class InventoryComponent implements OnInit {
     }
 
     this.filteredMedicines = result;
+    this.currentPage = 1;
   }
 
   isExpiringSoon(expiryDate: string): boolean {

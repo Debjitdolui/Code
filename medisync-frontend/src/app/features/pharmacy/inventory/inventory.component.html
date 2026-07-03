@@ -54,12 +54,11 @@
             <th>Manufacturer</th>
             <th>Price (₹)</th>
             <th>Stock</th>
-            <th>Expiry</th>
             <th>Actions</th>
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let med of filteredMedicines">
+          <tr *ngFor="let med of paginatedMedicines">
             <td class="med-name-cell">
               <span class="med-name">{{ med.medicineName }}</span>
               <span class="med-desc" *ngIf="med.description">{{ med.description }}</span>
@@ -78,11 +77,6 @@
                 {{ med.stockQuantity }} units
               </span>
             </td>
-            <td>
-              <span [ngClass]="{'expiry-warning': isExpiringSoon(med.expiryDate)}">
-                {{ med.expiryDate | date:'dd MMM yyyy' }}
-              </span>
-            </td>
             <td class="actions-cell">
               <button class="action-btn edit" title="Edit" (click)="openEditModal(med)">
                 <i class="ti ti-pencil"></i>
@@ -96,7 +90,7 @@
             </td>
           </tr>
           <tr *ngIf="filteredMedicines.length === 0">
-            <td colspan="7" class="empty-row">
+            <td colspan="6" class="empty-row">
               <div class="empty-state">
                 <i class="ti ti-pill-off"></i>
                 <p>No medicines found</p>
@@ -107,6 +101,14 @@
       </table>
     </div>
   </div>
+
+  <app-pagination
+    [totalItems]="filteredMedicines.length"
+    [pageSize]="pageSize"
+    [currentPage]="currentPage"
+    (pageChange)="onPageChange($event)"
+    (pageSizeChange)="onPageSizeChange($event)">
+  </app-pagination>
 
   <!-- Add/Edit Medicine Modal -->
   <div class="modal-overlay" *ngIf="showMedicineModal" (click)="closeMedicineModal()">
@@ -148,11 +150,7 @@
           </div>
         </div>
         <div class="form-row">
-          <div class="form-group">
-            <label class="form-label">Expiry Date *</label>
-            <input type="date" class="form-input" [(ngModel)]="medicineForm.expiryDate" />
-          </div>
-          <div class="form-group">
+          <div class="form-group full">
             <label class="form-label">Description</label>
             <input type="text" class="form-input" [(ngModel)]="medicineForm.description" placeholder="Brief description" />
           </div>

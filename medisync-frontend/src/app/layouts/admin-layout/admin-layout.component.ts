@@ -50,9 +50,21 @@ import { AuthService } from '../../core/services/auth.service';
       <div class="main-area">
         <header class="topbar">
           <span class="topbar-date">{{today}}</span>
-          <div class="topbar-user">
-            <i class="ti ti-user-circle"></i>
-            <span>{{userName}}</span>
+          <div class="profile-area">
+            <div class="topbar-user" (click)="showProfileMenu = !showProfileMenu">
+              <i class="ti ti-user-circle"></i>
+              <span>{{userName}}</span>
+              <i class="ti ti-chevron-down chevron"></i>
+            </div>
+            <div class="profile-dropdown" *ngIf="showProfileMenu">
+              <a class="dropdown-item" [routerLink]="getSettingsRoute()" (click)="showProfileMenu = false">
+                <i class="ti ti-settings"></i> Settings
+              </a>
+              <div class="dropdown-divider"></div>
+              <button class="dropdown-item danger" (click)="logout()">
+                <i class="ti ti-logout"></i> Logout
+              </button>
+            </div>
           </div>
         </header>
         <main class="content-area">
@@ -240,11 +252,85 @@ import { AuthService } from '../../core/services/auth.service';
       font-size: 13px;
       font-weight: 600;
       color: #0f172a;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .topbar-user:hover {
+      border-color: #1a73e8;
+      background: #e8f0fe;
     }
 
     .topbar-user i {
       font-size: 18px;
       color: #1a73e8;
+    }
+
+    .topbar-user .chevron {
+      font-size: 14px;
+      color: #94a3b8;
+    }
+
+    .profile-area {
+      position: relative;
+    }
+
+    .profile-dropdown {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      background: #ffffff;
+      border: 1px solid #e8eaf0;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(15,23,42,0.12);
+      width: 180px;
+      padding: 6px;
+      z-index: 200;
+    }
+
+    .dropdown-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #0f172a;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      background: none;
+      width: 100%;
+      font-family: inherit;
+      transition: background 0.15s;
+    }
+
+    .dropdown-item:hover {
+      background: #f5f6fa;
+    }
+
+    .dropdown-item i {
+      font-size: 16px;
+      color: #64748b;
+    }
+
+    .dropdown-item.danger {
+      color: #dc2626;
+    }
+
+    .dropdown-item.danger:hover {
+      background: #fef2f2;
+    }
+
+    .dropdown-item.danger i {
+      color: #dc2626;
+    }
+
+    .dropdown-divider {
+      height: 1px;
+      background: #e8eaf0;
+      margin: 4px 0;
     }
 
     .content-area {
@@ -266,6 +352,7 @@ export class AdminLayoutComponent implements OnInit {
   userName = 'User';
   today = '';
   navItems: {label: string; icon: string; route: string}[] = [];
+  showProfileMenu = false;
 
   constructor(private authService: AuthService, private router: Router) {}
 
@@ -305,6 +392,7 @@ export class AdminLayoutComponent implements OnInit {
         return [
           { label: 'Dashboard', icon: 'ti-dashboard', route: '/pharmacy/dashboard' },
           { label: 'Inventory', icon: 'ti-packages', route: '/pharmacy/inventory' },
+          { label: 'Reviews', icon: 'ti-star', route: '/pharmacy/reviews' },
           { label: 'Settings', icon: 'ti-settings', route: '/pharmacy/settings' },
         ];
       case 'nurse':
@@ -312,9 +400,19 @@ export class AdminLayoutComponent implements OnInit {
           { label: 'Dashboard', icon: 'ti-dashboard', route: '/nurse/dashboard' },
           { label: 'My Requests', icon: 'ti-clipboard-list', route: '/nurse/requests' },
           { label: 'Availability', icon: 'ti-clock', route: '/nurse/availability' },
+          { label: 'My Profile', icon: 'ti-user', route: '/nurse/settings' },
         ];
       default:
         return [];
+    }
+  }
+
+  getSettingsRoute(): string {
+    switch (this.role) {
+      case 'pharmacy': return '/pharmacy/settings';
+      case 'nurse': return '/nurse/settings';
+      case 'admin': return '/admin/dashboard';
+      default: return '/';
     }
   }
 

@@ -3,11 +3,12 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AdminService } from '../../../core/services/admin.service';
 import { User } from '../../../core/models';
+import { PaginationComponent } from '../../../shared/components/pagination/pagination.component';
 
 @Component({
   selector: 'app-user-management',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, PaginationComponent],
   templateUrl: './user-management.component.html',
   styleUrl: './user-management.component.scss'
 })
@@ -16,6 +17,9 @@ export class UserManagementComponent implements OnInit {
   searchTerm = '';
   roleFilter = 'all';
   statusFilter = 'all';
+
+  currentPage = 1;
+  pageSize = 10;
 
   constructor(private adminService: AdminService) {}
 
@@ -34,6 +38,20 @@ export class UserManagementComponent implements OnInit {
       const matchStatus = this.statusFilter === 'all' || u.status === this.statusFilter;
       return matchSearch && matchRole && matchStatus;
     });
+  }
+
+  get paginatedUsers() {
+    const start = (this.currentPage - 1) * this.pageSize;
+    return this.filteredUsers.slice(start, start + this.pageSize);
+  }
+
+  onPageChange(page: number) {
+    this.currentPage = page;
+  }
+
+  onPageSizeChange(size: number) {
+    this.pageSize = size;
+    this.currentPage = 1;
   }
 
   blockUser(id: number): void {

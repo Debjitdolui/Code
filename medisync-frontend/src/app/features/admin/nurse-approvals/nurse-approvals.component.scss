@@ -18,9 +18,7 @@ $radius-lg: 14px;
 $shadow: 0 1px 3px rgba(15, 23, 42, 0.07);
 
 .nurse-approvals {
-  padding: 24px;
-  background: $bg;
-  min-height: 100%;
+  max-width: 1200px;
 }
 
 .page-header {
@@ -274,10 +272,6 @@ tr {
 }
 
 @media (max-width: 768px) {
-  .nurse-approvals {
-    padding: 16px;
-  }
-
   .tabs-bar {
     gap: 6px;
   }

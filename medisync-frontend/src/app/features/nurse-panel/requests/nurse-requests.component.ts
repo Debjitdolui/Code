@@ -2,11 +2,12 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NurseRequestService } from '../../../core/services/nurse-request.service';
 import { NurseRequest } from '../../../core/models';
+import { PaginationComponent } from '../../../shared/components/pagination/pagination.component';
 
 @Component({
   selector: 'app-nurse-requests',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, PaginationComponent],
   templateUrl: './nurse-requests.component.html',
   styleUrl: './nurse-requests.component.scss'
 })
@@ -19,6 +20,23 @@ export class NurseRequestsComponent implements OnInit {
   acceptedCount = 0;
   completedCount = 0;
   cancelledCount = 0;
+
+  currentPage = 1;
+  pageSize = 10;
+
+  get paginatedRequests() {
+    const start = (this.currentPage - 1) * this.pageSize;
+    return this.filteredRequests.slice(start, start + this.pageSize);
+  }
+
+  onPageChange(page: number) {
+    this.currentPage = page;
+  }
+
+  onPageSizeChange(size: number) {
+    this.pageSize = size;
+    this.currentPage = 1;
+  }
 
   constructor(private nurseRequestService: NurseRequestService) {}
 
@@ -43,6 +61,7 @@ export class NurseRequestsComponent implements OnInit {
 
   setTab(tab: string): void {
     this.activeTab = tab;
+    this.currentPage = 1;
     this.applyFilter();
   }
 

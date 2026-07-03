@@ -7,11 +7,12 @@ import { ReviewService } from '../../../core/services/review.service';
 import { MedicineService } from '../../../core/services/medicine.service';
 import { Medicine, Pharmacy, PrescriptionSearchResult } from '../../../core/models';
 import { PharmacyDetailComponent } from './pharmacy-detail/pharmacy-detail.component';
+import { PaginationComponent } from '../../../shared/components/pagination/pagination.component';
 
 @Component({
   selector: 'app-medicine-search',
   standalone: true,
-  imports: [CommonModule, FormsModule, PharmacyDetailComponent],
+  imports: [CommonModule, FormsModule, PharmacyDetailComponent, PaginationComponent],
   templateUrl: './medicine-search.component.html',
   styleUrl: './medicine-search.component.scss'
 })
@@ -48,6 +49,24 @@ export class MedicineSearchComponent implements OnInit {
 
   // Recent searches
   recentSearches: string[] = [];
+
+  // Pagination
+  currentPage = 1;
+  pageSize = 10;
+
+  get paginatedResults() {
+    const start = (this.currentPage - 1) * this.pageSize;
+    return this.filteredResults.slice(start, start + this.pageSize);
+  }
+
+  onPageChange(page: number) {
+    this.currentPage = page;
+  }
+
+  onPageSizeChange(size: number) {
+    this.pageSize = size;
+    this.currentPage = 1;
+  }
 
   constructor(
     private searchService: SearchService,
@@ -243,6 +262,7 @@ export class MedicineSearchComponent implements OnInit {
     }
 
     this.filteredResults = results;
+    this.currentPage = 1;
   }
 
   clearFilters(): void {

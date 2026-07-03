@@ -41,12 +41,12 @@
       </div>
     </div>
     <div class="metric-card">
-      <div class="metric-icon pink">
-        <i class="ti ti-clock-exclamation"></i>
+      <div class="metric-icon purple">
+        <i class="ti ti-star"></i>
       </div>
       <div class="metric-info">
-        <span class="metric-value">{{ expiringSoonCount }}</span>
-        <span class="metric-label">Expiring Soon</span>
+        <span class="metric-value">{{ averageRating }}</span>
+        <span class="metric-label">Avg Rating ({{ totalReviews }} reviews)</span>
       </div>
     </div>
   </div>
@@ -89,13 +89,13 @@
           <i class="ti ti-package"></i>
           <span>Update Stock</span>
         </button>
+        <button class="quick-action-btn" routerLink="/pharmacy/reviews">
+          <i class="ti ti-star"></i>
+          <span>View Reviews</span>
+        </button>
         <button class="quick-action-btn" routerLink="/pharmacy/settings">
           <i class="ti ti-settings"></i>
           <span>Pharmacy Settings</span>
-        </button>
-        <button class="quick-action-btn" routerLink="/pharmacy/inventory">
-          <i class="ti ti-report-analytics"></i>
-          <span>View Inventory</span>
         </button>
       </div>
     </div>
@@ -114,7 +114,6 @@
             <th>Medicine</th>
             <th>Category</th>
             <th>Stock</th>
-            <th>Expiry</th>
             <th>Status</th>
           </tr>
         </thead>
@@ -125,7 +124,6 @@
             <td>
               <span class="stock-badge low">{{ med.stockQuantity }} units</span>
             </td>
-            <td>{{ med.expiryDate | date:'dd MMM yyyy' }}</td>
             <td>
               <span class="status-badge warning">Low Stock</span>
             </td>
