@@ -29,6 +29,15 @@ public class NotificationService {
         return notificationRepository.save(notification);
     }
 
+    public int markAllAsRead(String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        List<Notification> unread = notificationRepository.findByUserUserIdAndIsReadFalse(user.getUserId());
+        unread.forEach(n -> n.setIsRead(true));
+        notificationRepository.saveAll(unread);
+        return unread.size();
+    }
+
     public Notification createNotification(Long userId, String type, String title, String message) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found"));

@@ -5,6 +5,7 @@ import com.medisync.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
@@ -17,18 +18,18 @@ public class UserController {
     private final UserService userService;
 
     @GetMapping("/me")
-    public ResponseEntity<?> getProfile(@RequestHeader("X-User-Email") String email) {
-        return ResponseEntity.ok(userService.getProfile(email));
+    public ResponseEntity<?> getProfile(Authentication auth) {
+        return ResponseEntity.ok(userService.getProfile(auth.getName()));
     }
 
     @PutMapping("/profile")
-    public ResponseEntity<?> updateProfile(@RequestHeader("X-User-Email") String email, @Valid @RequestBody UpdateProfileRequest req) {
-        return ResponseEntity.ok(userService.updateProfile(email, req));
+    public ResponseEntity<?> updateProfile(Authentication auth, @Valid @RequestBody UpdateProfileRequest req) {
+        return ResponseEntity.ok(userService.updateProfile(auth.getName(), req));
     }
 
     @PostMapping("/deactivate")
-    public ResponseEntity<?> deactivate(@RequestHeader("X-User-Email") String email) {
-        userService.deactivate(email);
+    public ResponseEntity<?> deactivate(Authentication auth) {
+        userService.deactivate(auth.getName());
         return ResponseEntity.ok(Map.of("message", "Account deactivated"));
     }
 

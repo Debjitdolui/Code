@@ -1,5 +1,6 @@
 package com.medisync.service;
 
+import com.medisync.config.JwtService;
 import com.medisync.dto.*;
 import com.medisync.entity.PasswordReset;
 import com.medisync.entity.User;
@@ -20,6 +21,7 @@ public class AuthService {
     private final NurseRepository nurseRepo;
     private final PasswordResetRepository resetRepo;
     private final PasswordEncoder encoder;
+    private final JwtService jwtService;
 
     public AuthResponse register(RegisterRequest req) {
         if (userRepo.existsByEmail(req.getEmail()))
@@ -37,7 +39,8 @@ public class AuthService {
         user.setIsActive(true);
         userRepo.save(user);
 
-        return new AuthResponse("registered", "customer");
+        String token = jwtService.generateToken(user.getEmail(), "customer");
+        return new AuthResponse(token, "customer");
     }
 
     public AuthResponse login(LoginRequest req) {
@@ -48,7 +51,9 @@ public class AuthService {
                 throw new RuntimeException("Invalid credentials");
             if (!user.get().getIsActive())
                 throw new RuntimeException("Account is deactivated");
-            return new AuthResponse("login-success", user.get().getRole());
+
+            String token = jwtService.generateToken(user.get().getEmail(), user.get().getRole());
+            return new AuthResponse(token, user.get().getRole());
         }
 
         // Check pharmacies table
@@ -56,7 +61,11 @@ public class AuthService {
         if (pharmacy.isPresent()) {
             if (!encoder.matches(req.getPassword(), pharmacy.get().getPasswordHash()))
                 throw new RuntimeException("Invalid credentials");
-            return new AuthResponse("login-success", "pharmacy");
+            if (!"approved".equals(pharmacy.get().getApprovalStatus()))
+                throw new RuntimeException("Pharmacy account is pending admin approval");
+
+            String token = jwtService.generateToken(pharmacy.get().getEmail(), "pharmacy");
+            return new AuthResponse(token, "pharmacy");
         }
 
         // Check nurses table
@@ -64,10 +73,40 @@ public class AuthService {
         if (nurse.isPresent()) {
             if (!encoder.matches(req.getPassword(), nurse.get().getPasswordHash()))
                 throw new RuntimeException("Invalid credentials");
-            return new AuthResponse("login-success", "nurse");
+            if (!"approved".equals(nurse.get().getApprovalStatus()))
+                throw new RuntimeException("Nurse account is pending admin approval");
+
+            String token = jwtService.generateToken(nurse.get().getEmail(), "nurse");
+            return new AuthResponse(token, "nurse");
         }
 
         throw new RuntimeException("Invalid credentials");
+    }
+
+    public AuthResponse loginPharmacy(LoginRequest req) {
+        var pharmacy = pharmacyRepo.findByEmail(req.getEmail())
+                .orElseThrow(() -> new RuntimeException("Invalid credentials"));
+
+        if (!encoder.matches(req.getPassword(), pharmacy.getPasswordHash()))
+            throw new RuntimeException("Invalid credentials");
+        if (!"approved".equals(pharmacy.getApprovalStatus()))
+            throw new RuntimeException("Pharmacy account is pending admin approval");
+
+        String token = jwtService.generateToken(pharmacy.getEmail(), "pharmacy");
+        return new AuthResponse(token, "pharmacy");
+    }
+
+    public AuthResponse loginNurse(LoginRequest req) {
+        var nurse = nurseRepo.findByEmail(req.getEmail())
+                .orElseThrow(() -> new RuntimeException("Invalid credentials"));
+
+        if (!encoder.matches(req.getPassword(), nurse.getPasswordHash()))
+            throw new RuntimeException("Invalid credentials");
+        if (!"approved".equals(nurse.getApprovalStatus()))
+            throw new RuntimeException("Nurse account is pending admin approval");
+
+        String token = jwtService.generateToken(nurse.getEmail(), "nurse");
+        return new AuthResponse(token, "nurse");
     }
 
     public String forgotPassword(ForgotPasswordRequest req) {
@@ -82,6 +121,7 @@ public class AuthService {
         reset.setIsUsed(false);
         resetRepo.save(reset);
 
+        // TODO: Send OTP via email in production
         return "OTP sent to " + req.getEmail() + " (OTP: " + otp + ")";
     }
 

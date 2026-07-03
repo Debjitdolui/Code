@@ -17,6 +17,14 @@ public class AdminService {
     private final MedicineRepository medicineRepository;
     private final AdminActivityLogRepository adminActivityLogRepository;
 
+    public List<Pharmacy> getAllPharmacies() {
+        return pharmacyRepository.findAll();
+    }
+
+    public List<Nurse> getAllNurses() {
+        return nurseRepository.findAll();
+    }
+
     public Pharmacy approvePharmacy(Long pharmacyId, String status, String adminEmail) {
         Pharmacy pharmacy = pharmacyRepository.findById(pharmacyId)
                 .orElseThrow(() -> new RuntimeException("Pharmacy not found"));

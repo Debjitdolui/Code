@@ -3,6 +3,7 @@ package com.medisync.controller;
 import com.medisync.service.AdminService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -12,14 +13,24 @@ public class AdminController {
 
     private final AdminService adminService;
 
+    @GetMapping("/pharmacies")
+    public ResponseEntity<?> getAllPharmacies() {
+        return ResponseEntity.ok(adminService.getAllPharmacies());
+    }
+
+    @GetMapping("/nurses")
+    public ResponseEntity<?> getAllNurses() {
+        return ResponseEntity.ok(adminService.getAllNurses());
+    }
+
     @PutMapping("/pharmacies/{id}/approve")
-    public ResponseEntity<?> approvePharmacy(@RequestHeader("X-User-Email") String email, @PathVariable Long id, @RequestParam String status) {
-        return ResponseEntity.ok(adminService.approvePharmacy(id, status, email));
+    public ResponseEntity<?> approvePharmacy(Authentication auth, @PathVariable Long id, @RequestParam String status) {
+        return ResponseEntity.ok(adminService.approvePharmacy(id, status, auth.getName()));
     }
 
     @PutMapping("/nurses/{id}/approve")
-    public ResponseEntity<?> approveNurse(@RequestHeader("X-User-Email") String email, @PathVariable Long id, @RequestParam String status) {
-        return ResponseEntity.ok(adminService.approveNurse(id, status, email));
+    public ResponseEntity<?> approveNurse(Authentication auth, @PathVariable Long id, @RequestParam String status) {
+        return ResponseEntity.ok(adminService.approveNurse(id, status, auth.getName()));
     }
 
     @GetMapping("/users")
@@ -28,13 +39,13 @@ public class AdminController {
     }
 
     @PutMapping("/users/{id}/block")
-    public ResponseEntity<?> blockUser(@RequestHeader("X-User-Email") String email, @PathVariable Long id) {
-        return ResponseEntity.ok(adminService.blockUser(id, email));
+    public ResponseEntity<?> blockUser(Authentication auth, @PathVariable Long id) {
+        return ResponseEntity.ok(adminService.blockUser(id, auth.getName()));
     }
 
     @PutMapping("/users/{id}/unblock")
-    public ResponseEntity<?> unblockUser(@RequestHeader("X-User-Email") String email, @PathVariable Long id) {
-        return ResponseEntity.ok(adminService.unblockUser(id, email));
+    public ResponseEntity<?> unblockUser(Authentication auth, @PathVariable Long id) {
+        return ResponseEntity.ok(adminService.unblockUser(id, auth.getName()));
     }
 
     @GetMapping("/dashboard")

@@ -1,11 +1,15 @@
 package com.medisync.controller;
 
+import com.medisync.dto.AuthResponse;
+import com.medisync.dto.LoginRequest;
 import com.medisync.dto.PharmacyRegisterRequest;
 import com.medisync.entity.Pharmacy;
+import com.medisync.service.AuthService;
 import com.medisync.service.PharmacyService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -17,6 +21,12 @@ import java.util.Map;
 public class PharmacyController {
 
     private final PharmacyService pharmacyService;
+    private final AuthService authService;
+
+    @PostMapping("/login")
+    public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest req) {
+        return ResponseEntity.ok(authService.loginPharmacy(req));
+    }
 
     @PostMapping("/register")
     public ResponseEntity<Pharmacy> register(@Valid @RequestBody PharmacyRegisterRequest req) {
@@ -34,8 +44,8 @@ public class PharmacyController {
     }
 
     @GetMapping("/me/dashboard")
-    public ResponseEntity<Map<String, Object>> getDashboard(@RequestHeader("X-User-Email") String email) {
-        return ResponseEntity.ok(pharmacyService.getDashboard(email));
+    public ResponseEntity<Map<String, Object>> getDashboard(Authentication auth) {
+        return ResponseEntity.ok(pharmacyService.getDashboard(auth.getName()));
     }
 
     @GetMapping

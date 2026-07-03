@@ -1,10 +1,14 @@
 package com.medisync.controller;
 
+import com.medisync.dto.AuthResponse;
+import com.medisync.dto.LoginRequest;
 import com.medisync.dto.NurseRegisterRequest;
+import com.medisync.service.AuthService;
 import com.medisync.service.NurseModuleService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -13,6 +17,12 @@ import org.springframework.web.bind.annotation.*;
 public class NurseController {
 
     private final NurseModuleService nurseModuleService;
+    private final AuthService authService;
+
+    @PostMapping("/login")
+    public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest req) {
+        return ResponseEntity.ok(authService.loginNurse(req));
+    }
 
     @PostMapping("/register")
     public ResponseEntity<?> register(@Valid @RequestBody NurseRegisterRequest req) {
@@ -20,8 +30,8 @@ public class NurseController {
     }
 
     @PutMapping("/availability")
-    public ResponseEntity<?> updateAvailability(@RequestHeader("X-User-Email") String email, @RequestParam String status) {
-        return ResponseEntity.ok(nurseModuleService.updateAvailability(email, status));
+    public ResponseEntity<?> updateAvailability(Authentication auth, @RequestParam String status) {
+        return ResponseEntity.ok(nurseModuleService.updateAvailability(auth.getName(), status));
     }
 
     @GetMapping("/available")

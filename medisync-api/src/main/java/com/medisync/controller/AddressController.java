@@ -5,6 +5,7 @@ import com.medisync.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -15,23 +16,23 @@ public class AddressController {
     private final UserService userService;
 
     @GetMapping
-    public ResponseEntity<?> list(@RequestHeader("X-User-Email") String email) {
-        return ResponseEntity.ok(userService.getAddresses(email));
+    public ResponseEntity<?> list(Authentication auth) {
+        return ResponseEntity.ok(userService.getAddresses(auth.getName()));
     }
 
     @PostMapping
-    public ResponseEntity<?> add(@RequestHeader("X-User-Email") String email, @Valid @RequestBody AddressRequest req) {
-        return ResponseEntity.ok(userService.addAddress(email, req));
+    public ResponseEntity<?> add(Authentication auth, @Valid @RequestBody AddressRequest req) {
+        return ResponseEntity.ok(userService.addAddress(auth.getName(), req));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<?> update(@RequestHeader("X-User-Email") String email, @PathVariable Long id, @Valid @RequestBody AddressRequest req) {
-        return ResponseEntity.ok(userService.updateAddress(email, id, req));
+    public ResponseEntity<?> update(Authentication auth, @PathVariable Long id, @Valid @RequestBody AddressRequest req) {
+        return ResponseEntity.ok(userService.updateAddress(auth.getName(), id, req));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> delete(@RequestHeader("X-User-Email") String email, @PathVariable Long id) {
-        userService.deleteAddress(email, id);
+    public ResponseEntity<?> delete(Authentication auth, @PathVariable Long id) {
+        userService.deleteAddress(auth.getName(), id);
         return ResponseEntity.noContent().build();
     }
 }

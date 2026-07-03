@@ -10,3 +10,8 @@ spring:
       hibernate:
         default_schema: dev
     show-sql: true
+
+# JWT Configuration
+jwt:
+  secret: MediSync2026SecretKeyForJWTTokenGenerationAndValidation!@#$%^&*
+  expiration: 86400000

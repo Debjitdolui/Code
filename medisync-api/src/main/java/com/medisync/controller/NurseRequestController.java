@@ -4,6 +4,7 @@ import com.medisync.dto.NurseRequestDto;
 import com.medisync.service.NurseModuleService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -14,18 +15,18 @@ public class NurseRequestController {
     private final NurseModuleService nurseModuleService;
 
     @PostMapping
-    public ResponseEntity<?> createRequest(@RequestHeader("X-User-Email") String email, @RequestBody NurseRequestDto dto) {
-        return ResponseEntity.ok(nurseModuleService.createRequest(email, dto));
+    public ResponseEntity<?> createRequest(Authentication auth, @RequestBody NurseRequestDto dto) {
+        return ResponseEntity.ok(nurseModuleService.createRequest(auth.getName(), dto));
     }
 
     @GetMapping("/my")
-    public ResponseEntity<?> getPatientRequests(@RequestHeader("X-User-Email") String email) {
-        return ResponseEntity.ok(nurseModuleService.getPatientRequests(email));
+    public ResponseEntity<?> getPatientRequests(Authentication auth) {
+        return ResponseEntity.ok(nurseModuleService.getPatientRequests(auth.getName()));
     }
 
     @GetMapping("/nurse")
-    public ResponseEntity<?> getNurseRequests(@RequestHeader("X-User-Email") String email) {
-        return ResponseEntity.ok(nurseModuleService.getNurseRequests(email));
+    public ResponseEntity<?> getNurseRequests(Authentication auth) {
+        return ResponseEntity.ok(nurseModuleService.getNurseRequests(auth.getName()));
     }
 
     @PutMapping("/{id}/status")
